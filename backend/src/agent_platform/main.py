@@ -7,6 +7,7 @@ from agent_platform.api.routes.identity import router as identity_router
 from agent_platform.bootstrap.lifespan import application_lifespan
 from agent_platform.config import get_settings
 from agent_platform.agents.api.router import router as agents_router
+from agent_platform.agents.api.access_router import router as agent_access_router
 
 settings = get_settings()
 
@@ -18,6 +19,7 @@ app = FastAPI(
 )
 app.include_router(agents_router, prefix="/api/v1")
 app.include_router(identity_router, prefix=settings.api_prefix)
+app.include_router(agent_access_router, prefix="/api/v1")
 
 app.add_middleware(
     CorrelationIdMiddleware,
