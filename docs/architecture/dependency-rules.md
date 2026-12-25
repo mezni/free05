@@ -12,3 +12,38 @@
 10. Published agent versions are immutable.
 11. Secrets must never be stored in agent YAML.
 12. Every execution must have an execution ID and trace ID.
+
+## Shared Kernel
+
+The Shared Kernel contains only reusable domain and application abstractions.
+
+### Domain
+
+- Entities are identified by stable IDs.
+- Value Objects are immutable.
+- Aggregate Roots protect domain invariants.
+- Aggregate Roots collect Domain Events.
+- Domain code must not depend on application or infrastructure layers.
+- Domain code must not import FastAPI, SQLAlchemy, Pydantic, or external providers.
+
+### Application
+
+- Commands represent requests to change state.
+- Queries represent read-only requests.
+- Application services orchestrate use cases.
+- Repository interfaces are defined in the application layer.
+- Unit of Work interfaces are defined in the application layer.
+- Application code must not depend on infrastructure implementations.
+
+### Infrastructure
+
+- Implements application and domain-facing interfaces.
+- Contains database repositories and persistence adapters.
+- Must not contain business rules.
+
+### Domain Events
+
+- Events represent facts that have already happened.
+- Events are recorded by Aggregate Roots.
+- Event dispatch occurs after successful persistence.
+- Event dispatch must not be assumed to be transactional until an outbox mechanism is implemented.
