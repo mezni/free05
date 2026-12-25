@@ -1,15 +1,23 @@
-from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI
 
+from agent_platform.api.exception_handlers import register_exception_handlers
+from agent_platform.api.middleware.correlation_id import CorrelationIdMiddleware
+from agent_platform.bootstrap.lifespan import application_lifespan
 from agent_platform.config import get_settings
-from agent_platform.health import database_is_ready
+from fastapi.middleware.cors import CORSMiddleware
 
 settings = get_settings()
 
 app = FastAPI(
     title="Agent Platform API",
-    version="0.1.0",
+    version=settings.app_version,
     description="Enterprise Agent Platform Control Plane",
+    lifespan=application_lifespan,
+)
+
+app.add_middleware(
+    CorrelationIdMiddleware,
+    header_name=settings.correlation_id_header,
 )
 
 app.add_middleware(
@@ -20,9 +28,11 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type", "X-Correlation-ID"],
 )
 
+register_exception_handlers(app)
+
 
 @app.get("/health/live", tags=["health"])
-def liveness() -> dict[str, str]:
+async def liveness() -> dict[str, str]:
     return {
         "status": "alive",
         "service": settings.app_name,
@@ -30,7 +40,11 @@ def liveness() -> dict[str, str]:
 
 
 @app.get("/health/ready", tags=["health"])
-def readiness() -> dict[str, str]:
+async def readiness() -> dict[str, str]:
+    from fastapi import HTTPException
+
+    from agent_platform.health import database_is_ready
+
     if not database_is_ready(settings):
         raise HTTPException(
             status_code=503,
