@@ -12,7 +12,7 @@ package = false
 default-groups = ["dev"]
 
 [tool.uv.workspace]
-members = ["backend"]
+members = ["backend", "sdk"]
 
 [dependency-groups]
 dev = [
