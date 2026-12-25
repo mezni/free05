@@ -43,4 +43,4 @@ class AuthenticationError(ApplicationError):
 class ValidationError(ApplicationError):
     code = "VALIDATION_ERROR"
     message = "The request is invalid."
-    status_code = 422
+    status_code = 400

@@ -6,6 +6,7 @@ from sqlalchemy import pool
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from agent_platform.config import get_settings
+from agent_platform.identity.infrastructure.persistence import models as identity_models  # noqa: F401
 from agent_platform.infrastructure.persistence.base import Base
 
 config = context.config

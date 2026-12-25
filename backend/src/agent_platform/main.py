@@ -3,9 +3,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from agent_platform.api.exception_handlers import register_exception_handlers
 from agent_platform.api.middleware.correlation_id import CorrelationIdMiddleware
+from agent_platform.api.routes.identity import router as identity_router
 from agent_platform.bootstrap.lifespan import application_lifespan
 from agent_platform.config import get_settings
-from agent_platform.api.routes.identity import router as identity_router
 
 settings = get_settings()
 

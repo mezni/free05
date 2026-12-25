@@ -7,6 +7,7 @@ def test_principal_is_immutable() -> None:
     principal = Principal(
         user_id=uuid4(),
         tenant_id=uuid4(),
+        issuer="https://identity.example.com",
         subject="user-123",
         email="user@example.com",
         roles=frozenset({"developer"}),
@@ -22,6 +23,7 @@ def test_principal_roles_are_explicit() -> None:
     principal = Principal(
         user_id=uuid4(),
         tenant_id=uuid4(),
+        issuer="https://identity.example.com",
         subject="user-123",
         email=None,
         roles=frozenset({"developer"}),

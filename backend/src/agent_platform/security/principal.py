@@ -6,6 +6,7 @@ from uuid import UUID
 class Principal:
     user_id: UUID
     tenant_id: UUID
+    issuer: str
     subject: str
     email: str | None
     roles: frozenset[str]
@@ -15,5 +16,5 @@ class Principal:
     def is_authenticated(self) -> bool:
         return True
 
-    def has_role(self, role: str) -> bool:
-        return role in self.roles
+    def has_role(self, *roles: str) -> bool:
+        return bool(self.roles.intersection(roles))
