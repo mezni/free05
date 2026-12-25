@@ -5,6 +5,7 @@ from fastapi import FastAPI
 
 from agent_platform.config import get_settings
 from agent_platform.core.logging import configure_logging, get_logger
+from agent_platform.infrastructure.persistence.database import Database
 
 logger = get_logger(__name__)
 
@@ -17,6 +18,11 @@ async def application_lifespan(
 
     configure_logging(settings)
 
+    database = Database(settings)
+
+    app.state.settings = settings
+    app.state.database = database
+
     logger.info(
         "application_starting",
         app_name=settings.app_name,
@@ -24,9 +30,8 @@ async def application_lifespan(
         version=settings.app_version,
     )
 
-    app.state.settings = settings
-
     try:
         yield
     finally:
+        await database.dispose()
         logger.info("application_stopping")

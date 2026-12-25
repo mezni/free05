@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
 
     database_url: SecretStr = SecretStr(
-        "postgresql+psycopg://agent_platform:local_password@localhost:5432/agent_platform"
+        "postgresql+asyncpg://agent_platform:local_password@localhost:5432/agent_platform"
     )
 
     cors_origins: str = "http://localhost:5173"

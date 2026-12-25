@@ -1,10 +1,10 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 
 from agent_platform.api.exception_handlers import register_exception_handlers
 from agent_platform.api.middleware.correlation_id import CorrelationIdMiddleware
 from agent_platform.bootstrap.lifespan import application_lifespan
 from agent_platform.config import get_settings
-from fastapi.middleware.cors import CORSMiddleware
 
 settings = get_settings()
 
@@ -40,12 +40,10 @@ async def liveness() -> dict[str, str]:
 
 
 @app.get("/health/ready", tags=["health"])
-async def readiness() -> dict[str, str]:
-    from fastapi import HTTPException
+async def readiness(request: Request) -> dict[str, str]:
+    database = request.app.state.database
 
-    from agent_platform.health import database_is_ready
-
-    if not database_is_ready(settings):
+    if not await database.check_connection():
         raise HTTPException(
             status_code=503,
             detail="Database is not ready",

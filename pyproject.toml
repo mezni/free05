@@ -3,7 +3,9 @@ name = "agent-platform-workspace"
 version = "0.1.0"
 description = "Enterprise Agent Platform"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "sqlalchemy[asyncio]>=2.1.10",
+]
 
 [tool.uv]
 package = false
@@ -23,6 +25,11 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]
 addopts = "-ra"
+asyncio_mode = "auto"
+
+[tool.alembic]
+script_location = "%(here)s/backend/alembic"
+prepend_sys_path = ["%(here)s/backend/src"]
 
 [tool.ruff]
 line-length = 100
@@ -30,3 +37,6 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["agent_platform"]

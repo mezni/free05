@@ -5,9 +5,10 @@ services:
     container_name: agent-platform-postgres
 
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-agent_platform}
-      POSTGRES_USER: ${POSTGRES_USER:-agent_platform}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      APP_NAME: agent-platform
+      APP_ENV: local
+      LOG_LEVEL: INFO
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-agent_platform}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-agent_platform}
 
     ports:
       - "5432:5432"
@@ -37,7 +38,7 @@ services:
       APP_ENV: local
       LOG_LEVEL: INFO
 
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-agent_platform}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-agent_platform}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-agent_platform}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-agent_platform}
 
       CORS_ORIGINS: http://localhost:5173
 
