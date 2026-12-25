@@ -29,6 +29,20 @@ class Settings(BaseSettings):
 
     correlation_id_header: str = "X-Correlation-ID"
 
+    auth_enabled: bool = True
+
+    oidc_issuer: str = "http://localhost:8080/realms/agent-platform"
+    oidc_audience: str = "agent-platform-api"
+    oidc_jwks_url: str = "http://localhost:8080/realms/agent-platform/protocol/openid-connect/certs"
+
+    jwt_algorithms: str = "RS256"
+
+    @property
+    def jwt_algorithm_list(self) -> tuple[str, ...]:
+        return tuple(
+            algorithm.strip() for algorithm in self.jwt_algorithms.split(",") if algorithm.strip()
+        )
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]

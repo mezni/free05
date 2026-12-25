@@ -6,6 +6,10 @@ from fastapi import FastAPI
 from agent_platform.config import get_settings
 from agent_platform.core.logging import configure_logging, get_logger
 from agent_platform.infrastructure.persistence.database import Database
+from agent_platform.identity.infrastructure.jwt_validator import (
+    JwtValidator,
+    TokenSettings,
+)
 
 logger = get_logger(__name__)
 
@@ -22,6 +26,15 @@ async def application_lifespan(
 
     app.state.settings = settings
     app.state.database = database
+
+    jwt_settings = TokenSettings(
+        issuer=settings.oidc_issuer,
+        audience=settings.oidc_audience,
+        jwks_url=settings.oidc_jwks_url,
+        algorithms=settings.jwt_algorithm_list,
+    )
+
+    app.state.jwt_validator = JwtValidator(jwt_settings)
 
     logger.info(
         "application_starting",
