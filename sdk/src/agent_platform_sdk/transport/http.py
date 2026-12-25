@@ -39,19 +39,25 @@ class HttpTransport:
         path: str,
         *,
         json: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
     ) -> Any:
+        forbidden = {"authorization", "x-tenant-id"}
+        request_headers = dict(headers or {})
+
+        if forbidden.intersection(key.lower() for key in request_headers):
+            raise ValueError("Authentication and tenant headers cannot be overridden")
+
         token = await self._token_provider.get_token()
+        request_headers["Authorization"] = f"Bearer {token}"
+        request_headers["X-Tenant-ID"] = str(self._config.tenant_id)
+        request_headers["Accept"] = "application/json"
 
         try:
             response = await self._client.request(
                 method,
                 path,
                 json=json,
-                headers={
-                    "Authorization": f"Bearer {token}",
-                    "X-Tenant-ID": str(self._config.tenant_id),
-                    "Accept": "application/json",
-                },
+                headers=request_headers,
             )
         except httpx.TimeoutException as exc:
             raise TransportError("Agent Platform request timed out") from exc

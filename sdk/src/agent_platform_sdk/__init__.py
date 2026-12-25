@@ -15,7 +15,7 @@ from agent_platform_sdk.definitions import (
     SecurityDefinition,
     ToolRequirement,
 )
-from agent_platform_sdk.resources.executions import ExecutionResponse
+from agent_platform_sdk.resources.executions import ExecutionResponse, ExecutionStatusResponse
 
 __all__ = [
     "AgentBuilder",
@@ -25,6 +25,7 @@ __all__ = [
     "AgentPlatformConfig",
     "CallableTokenProvider",
     "ExecutionResponse",
+    "ExecutionStatusResponse",
     "HookDefinition",
     "ModelDefinition",
     "RuntimeDefinition",

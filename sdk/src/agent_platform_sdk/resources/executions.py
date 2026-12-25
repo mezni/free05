@@ -16,30 +16,44 @@ class ExecutionResponse(BaseModel):
     status: str
 
 
+class ExecutionStatusResponse(ExecutionResponse):
+    model_config = ConfigDict(extra="forbid")
+
+    started_at: Any | None = None
+    completed_at: Any | None = None
+    error_code: Any | None = None
+
+
 class ExecutionResource:
     def __init__(self, transport: HttpTransport) -> None:
         self._transport = transport
 
     async def invoke(
         self,
-        *,
         agent_id: UUID,
+        *,
         version_id: UUID,
-        input: dict[str, Any],
+        input: dict,
         idempotency_key: str | None = None,
     ) -> ExecutionResponse:
-        headers: dict[str, str] | None = (None,)
-
-        if idempotency_key:
+        headers: dict[str, str] = {}
+        if idempotency_key is not None:
             headers["Idempotency-Key"] = idempotency_key
 
-        result = await self._transport.request(
+        response = await self._transport.request(
             "POST",
             f"/api/v1/agents/{agent_id}/executions",
             json={
                 "version_id": str(version_id),
                 "input": input,
             },
-            # Add headers support to HttpTransport before using this method.
+            headers=headers,
         )
-        return ExecutionResponse.model_validate(result)
+        return ExecutionResponse.model_validate(response)
+
+    async def get(self, execution_id: UUID) -> ExecutionStatusResponse:
+        response = await self._transport.request(
+            "GET",
+            f"/api/v1/executions/{execution_id}",
+        )
+        return ExecutionStatusResponse.model_validate(response)

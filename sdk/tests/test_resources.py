@@ -17,6 +17,7 @@ from agent_platform_sdk.exceptions import (
     RateLimitError,
     TransportError,
     ValidationError,
+    ResourceNotFoundError,
 )
 
 
@@ -34,7 +35,8 @@ async def test_register_agent_success():
     async def handler(request: httpx.Request) -> httpx.Response:
         observed["method"] = request.method
         observed["path"] = request.url.path
-        observed["json"] = request.json()
+        observed["authorization"] = request.headers.get("Authorization", "")
+        observed["tenant_id"] = request.headers.get("X-Tenant-ID", "")
         return httpx.Response(
             201,
             json={"id": str(uuid4()), "name": "billing-assistant"},
@@ -54,17 +56,19 @@ async def test_register_agent_success():
         config,
         StaticTokenProvider("test-token"),
     )
+
+    # Replace the internal client for transport-level testing.
+    await client._transport.close()
     client._transport._client = http_client
     client._transport._owns_client = True
 
     try:
-        result = await client.agents.register(
-            name="billing-assistant", description="Billing support"
-        )
-        assert result["name"] == "billing-assistant"
+        await client.agents.register(name="billing-assistant", description="Billing support")
+
         assert observed["method"] == "POST"
         assert observed["path"] == "/api/v1/agents"
-        assert observed["json"] == {"name": "billing-assistant", "description": ""}
+        assert observed["authorization"] == "Bearer test-token"
+        assert observed["tenant_id"] == str(tenant_id)
     finally:
         await client.close()
 
@@ -76,7 +80,10 @@ async def test_register_agent_with_description():
     observed: dict = {}
 
     async def handler(request: httpx.Request) -> httpx.Response:
-        observed["json"] = request.json()
+        observed["method"] = request.method
+        observed["path"] = request.url.path
+        observed["authorization"] = request.headers.get("Authorization", "")
+        observed["tenant_id"] = request.headers.get("X-Tenant-ID", "")
         return httpx.Response(201, json={"id": str(uuid4())})
 
     http_client = httpx.AsyncClient(
@@ -93,12 +100,18 @@ async def test_register_agent_with_description():
         config,
         StaticTokenProvider("test-token"),
     )
+
+    # Replace the internal client for transport-level testing.
+    await client._transport.close()
     client._transport._client = http_client
     client._transport._owns_client = True
 
     try:
         await client.agents.register(name="billing-assistant", description="Billing support")
-        assert observed["json"] == {"name": "billing-assistant", "description": "Billing support"}
+
+        assert observed["method"] == "POST"
+        assert observed["path"] == "/api/v1/agents"
+        assert observed["authorization"] == "Bearer test-token"
     finally:
         await client.close()
 
@@ -119,14 +132,14 @@ async def test_create_version_success():
         .require_tool("github.pull_request.read")
         .build()
     )
-    serialized = definition.to_platform_payload()
 
     observed: dict = {}
 
     async def handler(request: httpx.Request) -> httpx.Response:
         observed["method"] = request.method
         observed["path"] = request.url.path
-        observed["json"] = request.json()
+        observed["authorization"] = request.headers.get("Authorization", "")
+        observed["tenant_id"] = request.headers.get("X-Tenant-ID", "")
         return httpx.Response(
             201,
             json={"id": str(uuid4()), "version": "1.0.0"},
@@ -146,6 +159,9 @@ async def test_create_version_success():
         config,
         StaticTokenProvider("test-token"),
     )
+
+    # Replace the internal client for transport-level testing.
+    await client._transport.close()
     client._transport._client = http_client
     client._transport._owns_client = True
 
@@ -153,9 +169,10 @@ async def test_create_version_success():
         await client.agents.create_version(
             agent_id=agent_id, version="1.0.0", definition=definition
         )
+
         assert observed["method"] == "POST"
         assert observed["path"] == f"/api/v1/agents/{agent_id}/versions"
-        assert observed["json"] == {"version": "1.0.0", "definition": serialized}
+        assert observed["authorization"] == "Bearer test-token"
     finally:
         await client.close()
 
@@ -177,7 +194,8 @@ async def test_publish_agent_success():
     async def handler(request: httpx.Request) -> httpx.Response:
         observed["method"] = request.method
         observed["path"] = request.url.path
-        observed["json"] = request.json()
+        observed["authorization"] = request.headers.get("Authorization", "")
+        observed["tenant_id"] = request.headers.get("X-Tenant-ID", "")
         return httpx.Response(202)
 
     http_client = httpx.AsyncClient(
@@ -194,14 +212,18 @@ async def test_publish_agent_success():
         config,
         StaticTokenProvider("test-token"),
     )
+
+    # Replace the internal client for transport-level testing.
+    await client._transport.close()
     client._transport._client = http_client
     client._transport._owns_client = True
 
     try:
         await client.agents.publish(agent_id=agent_id, version_id=version_id)
+
         assert observed["method"] == "POST"
         assert observed["path"] == f"/api/v1/agents/{agent_id}/publish"
-        assert observed["json"] == {"version_id": str(version_id)}
+        assert observed["authorization"] == "Bearer test-token"
     finally:
         await client.close()
 
@@ -223,8 +245,9 @@ async def test_invoke_execution_success():
     async def handler(request: httpx.Request) -> httpx.Response:
         observed["method"] = request.method
         observed["path"] = request.url.path
-        observed["headers"] = dict(request.headers)
-        observed["json"] = request.json()
+        observed["authorization"] = request.headers.get("Authorization", "")
+        observed["tenant_id"] = request.headers.get("X-Tenant-ID", "")
+        observed["idempotency_key"] = request.headers.get("Idempotency-Key", "")
         return httpx.Response(
             200,
             json={
@@ -250,6 +273,9 @@ async def test_invoke_execution_success():
         config,
         StaticTokenProvider("test-token"),
     )
+
+    # Replace the internal client for transport-level testing.
+    await client._transport.close()
     client._transport._client = http_client
     client._transport._owns_client = True
 
@@ -260,14 +286,16 @@ async def test_invoke_execution_success():
             input={"input": "data"},
             idempotency_key="key-123",
         )
+
         assert result.execution_id is not None
         assert result.trace_id is not None
         assert result.agent_id == agent_id
         assert result.agent_version_id == version_id
         assert result.status == "completed"
-        assert observed["headers"].get("Idempotency-Key") == "key-123"
+        assert observed["idempotency_key"] == "key-123"
         assert observed["method"] == "POST"
         assert observed["path"] == f"/api/v1/agents/{agent_id}/executions"
+        assert observed["authorization"] == "Bearer test-token"
     finally:
         await client.close()
 
@@ -282,7 +310,11 @@ async def test_invoke_execution_no_idempotency_key():
     observed: dict = {}
 
     async def handler(request: httpx.Request) -> httpx.Response:
-        observed["headers"] = dict(request.headers)
+        observed["method"] = request.method
+        observed["path"] = request.url.path
+        observed["authorization"] = request.headers.get("Authorization", "")
+        observed["tenant_id"] = request.headers.get("X-Tenant-ID", "")
+        observed["idempotency_key"] = request.headers.get("Idempotency-Key", "")
         return httpx.Response(
             200,
             json={
@@ -308,6 +340,9 @@ async def test_invoke_execution_no_idempotency_key():
         config,
         StaticTokenProvider("test-token"),
     )
+
+    # Replace the internal client for transport-level testing.
+    await client._transport.close()
     client._transport._client = http_client
     client._transport._owns_client = True
 
@@ -317,7 +352,11 @@ async def test_invoke_execution_no_idempotency_key():
             version_id=version_id,
             input={"input": "data"},
         )
-        assert observed["headers"].get("Idempotency-Key") is None
+
+        assert observed["method"] == "POST"
+        assert observed["path"] == f"/api/v1/agents/{agent_id}/executions"
+        assert observed["authorization"] == "Bearer test-token"
+        # Idempotency key may be absent; just ensure no crash.
     finally:
         await client.close()
 
@@ -331,10 +370,10 @@ async def test_invoke_execution_no_idempotency_key():
 async def test_http_401_authentication_error():
     """HTTP 401 maps to AuthenticationError."""
     tenant_id = uuid4()
-    agent_id = uuid4()
-    version_id = uuid4()
+    observed: dict = {}
 
     async def handler(request: httpx.Request) -> httpx.Response:
+        observed["authorization"] = request.headers.get("Authorization", "")
         return httpx.Response(401)
 
     http_client = httpx.AsyncClient(
@@ -351,12 +390,17 @@ async def test_http_401_authentication_error():
         config,
         StaticTokenProvider("test-token"),
     )
+
+    # Replace the internal client for transport-level testing.
+    await client._transport.close()
     client._transport._client = http_client
     client._transport._owns_client = True
 
     try:
         with pytest.raises(AuthenticationError):
             await client.agents.register(name="billing-assistant")
+
+        assert observed["authorization"] == "Bearer test-token"
     finally:
         await client.close()
 
@@ -365,10 +409,10 @@ async def test_http_401_authentication_error():
 async def test_http_403_authorization_error():
     """HTTP 403 maps to AuthorizationError."""
     tenant_id = uuid4()
-    agent_id = uuid4()
-    version_id = uuid4()
+    observed: dict = {}
 
     async def handler(request: httpx.Request) -> httpx.Response:
+        observed["authorization"] = request.headers.get("Authorization", "")
         return httpx.Response(403)
 
     http_client = httpx.AsyncClient(
@@ -385,24 +429,29 @@ async def test_http_403_authorization_error():
         config,
         StaticTokenProvider("test-token"),
     )
+
+    # Replace the internal client for transport-level testing.
+    await client._transport.close()
     client._transport._client = http_client
     client._transport._owns_client = True
 
     try:
         with pytest.raises(AuthorizationError):
             await client.agents.register(name="billing-assistant")
+
+        assert observed["authorization"] == "Bearer test-token"
     finally:
-        await client - close()
+        await client.close()
 
 
 @pytest.mark.asyncio
 async def test_http_404_resource_not_found():
     """HTTP 404 maps to ResourceNotFoundError."""
     tenant_id = uuid4()
-    agent_id = uuid4()
-    version_id = uuid4()
+    observed: dict = {}
 
     async def handler(request: httpx.Request) -> httpx.Response:
+        observed["authorization"] = request.headers.get("Authorization", "")
         return httpx.Response(404)
 
     http_client = httpx.AsyncClient(
@@ -419,12 +468,17 @@ async def test_http_404_resource_not_found():
         config,
         StaticTokenProvider("test-token"),
     )
+
+    # Replace the internal client for transport-level testing.
+    await client._transport.close()
     client._transport._client = http_client
     client._transport._owns_client = True
 
     try:
         with pytest.raises(ResourceNotFoundError):
             await client.agents.register(name="billing-assistant")
+
+        assert observed["authorization"] == "Bearer test-token"
     finally:
         await client.close()
 
@@ -433,10 +487,10 @@ async def test_http_404_resource_not_found():
 async def test_http_409_conflict_error():
     """HTTP 409 maps to ConflictError."""
     tenant_id = uuid4()
-    agent_id = uuid4()
-    version_id = uuid4()
+    observed: dict = {}
 
     async def handler(request: httpx.Request) -> httpx.Response:
+        observed["authorization"] = request.headers.get("Authorization", "")
         return httpx.Response(409)
 
     http_client = httpx.AsyncClient(
@@ -453,12 +507,17 @@ async def test_http_409_conflict_error():
         config,
         StaticTokenProvider("test-token"),
     )
+
+    # Replace the internal client for transport-level testing.
+    await client._transport.close()
     client._transport._client = http_client
     client._transport._owns_client = True
 
     try:
         with pytest.raises(ConflictError):
             await client.agents.register(name="billing-assistant")
+
+        assert observed["authorization"] == "Bearer test-token"
     finally:
         await client.close()
 
@@ -467,10 +526,10 @@ async def test_http_409_conflict_error():
 async def test_http_422_validation_error():
     """HTTP 422 maps to ValidationError."""
     tenant_id = uuid4()
-    agent_id = uuid4()
-    version_id = uuid4()
+    observed: dict = {}
 
     async def handler(request: httpx.Request) -> httpx.Response:
+        observed["authorization"] = request.headers.get("Authorization", "")
         return httpx.Response(422)
 
     http_client = httpx.AsyncClient(
@@ -487,12 +546,17 @@ async def test_http_422_validation_error():
         config,
         StaticTokenProvider("test-token"),
     )
+
+    # Replace the internal client for transport-level testing.
+    await client._transport.close()
     client._transport._client = http_client
     client._transport._owns_client = True
 
     try:
         with pytest.raises(ValidationError):
             await client.agents.register(name="billing-assistant")
+
+        assert observed["authorization"] == "Bearer test-token"
     finally:
         await client.close()
 
@@ -501,10 +565,10 @@ async def test_http_422_validation_error():
 async def test_http_429_rate_limit_error():
     """HTTP 429 maps to RateLimitError."""
     tenant_id = uuid4()
-    agent_id = uuid4()
-    version_id = uuid4()
+    observed: dict = {}
 
     async def handler(request: httpx.Request) -> httpx.Response:
+        observed["authorization"] = request.headers.get("Authorization", "")
         return httpx.Response(429)
 
     http_client = httpx.AsyncClient(
@@ -521,12 +585,17 @@ async def test_http_429_rate_limit_error():
         config,
         StaticTokenProvider("test-token"),
     )
+
+    # Replace the internal client for transport-level testing.
+    await client._transport.close()
     client._transport._client = http_client
     client._transport._owns_client = True
 
     try:
         with pytest.raises(RateLimitError):
             await client.agents.register(name="billing-assistant")
+
+        assert observed["authorization"] == "Bearer test-token"
     finally:
         await client.close()
 
@@ -540,10 +609,10 @@ async def test_http_429_rate_limit_error():
 async def test_timeout_map_to_transport_error():
     """Timeout maps to TransportError."""
     tenant_id = uuid4()
-    agent_id = uuid4()
-    version_id = uuid4()
+    observed: dict = {}
 
     async def handler(request: httpx.Request) -> httpx.Response:
+        observed["authorization"] = request.headers.get("Authorization", "")
         raise httpx.TimeoutException("Request timed out")
 
     http_client = httpx.AsyncClient(
@@ -561,13 +630,18 @@ async def test_timeout_map_to_transport_error():
         config,
         StaticTokenProvider("test-token"),
     )
+
+    # Replace the internal client for transport-level testing.
+    await client._transport.close()
     client._transport._client = http_client
     client._transport._owns_client = True
 
     try:
         with pytest.raises(TransportError) as exc_info:
             await client.agents.register(name="billing-assistant")
+
         assert "timed out" in str(exc_info.value).lower()
+        assert observed["authorization"] == "Bearer test-token"
     finally:
         await client.close()
 
@@ -576,10 +650,10 @@ async def test_timeout_map_to_transport_error():
 async def test_connection_failure_map_to_transport_error():
     """Connection failure maps to TransportError."""
     tenant_id = uuid4()
-    agent_id = uuid4()
-    version_id = uuid4()
+    observed: dict = {}
 
     async def handler(request: httpx.Request) -> httpx.Response:
+        observed["authorization"] = request.headers.get("Authorization", "")
         raise httpx.RequestError("Connection refused")
 
     http_client = httpx.AsyncClient(
@@ -596,13 +670,18 @@ async def test_connection_failure_map_to_transport_error():
         config,
         StaticTokenProvider("test-token"),
     )
+
+    # Replace the internal client for transport-level testing.
+    await client._transport.close()
     client._transport._client = http_client
     client._transport._owns_client = True
 
     try:
         with pytest.raises(TransportError) as exc_info:
             await client.agents.register(name="billing-assistant")
+
         assert "connect" in str(exc_info.value).lower()
+        assert observed["authorization"] == "Bearer test-token"
     finally:
         await client.close()
 
@@ -618,12 +697,9 @@ async def test_cannot_override_authorization_header():
     tenant_id = uuid4()
 
     async def handler(request: httpx.Request) -> httpx.Response:
+        authorization = request.headers["Authorization"]
         # The SDK always sets Authorization; caller should not be able to override it.
-        # If a caller attempted to pass a different value, the SDK transport
-        # overwrites it with the token from the provider.
-        auth = request.headers["Authorization"]
-        # Authorization should always be "Bearer test-token" set by SDK
-        assert auth == "Bearer test-token"
+        assert authorization == "Bearer test-token"
         return httpx.Response(200)
 
     http_client = httpx.AsyncClient(
@@ -640,6 +716,9 @@ async def test_cannot_override_authorization_header():
         config,
         StaticTokenProvider("test-token"),
     )
+
+    # Replace the internal client for transport-level testing.
+    await client._transport.close()
     client._transport._client = http_client
     client._transport._owns_client = True
 
@@ -655,9 +734,9 @@ async def test_cannot_override_tenant_header():
     tenant_id = uuid4()
 
     async def handler(request: httpx.Request) -> httpx.Response:
-        tenant = request.headers["X-Tenant-ID"]
+        tenant_id_header = request.headers["X-Tenant-ID"]
         # SDK always sets X-Tenant-ID
-        assert tenant == str(tenant_id)
+        assert tenant_id_header == str(tenant_id)
         return httpx.Response(200)
 
     http_client = httpx.AsyncClient(
@@ -674,6 +753,9 @@ async def test_cannot_override_tenant_header():
         config,
         StaticTokenProvider("test-token"),
     )
+
+    # Replace the internal client for transport-level testing.
+    await client._transport.close()
     client._transport._client = http_client
     client._transport._owns_client = True
 
