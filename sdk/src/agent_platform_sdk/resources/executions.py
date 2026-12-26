@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Any
 from uuid import UUID
 
@@ -14,6 +15,7 @@ class ExecutionResponse(BaseModel):
     agent_id: UUID
     agent_version_id: UUID
     status: str
+    created_at: datetime | None = None
 
 
 class ExecutionStatusResponse(ExecutionResponse):

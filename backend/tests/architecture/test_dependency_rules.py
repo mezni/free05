@@ -41,10 +41,7 @@ def violates_boundary(
     return [
         module
         for module in modules
-        if any(
-            module == prefix or module.startswith(f"{prefix}.")
-            for prefix in forbidden_prefixes
-        )
+        if any(module == prefix or module.startswith(f"{prefix}.") for prefix in forbidden_prefixes)
     ]
 
 

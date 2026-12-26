@@ -1,6 +1,8 @@
+from datetime import UTC, datetime
+from typing import Any
 from uuid import uuid4
 
-from agent_platform.tools.domain.enums import ToolCallStatus
+from agent_platform.tools.domain.enums import ToolCallStatus, ToolAuthorizationDecision
 from agent_platform.tools.domain.tool_call import ToolCall
 from agent_platform.tools.application.ports import (
     ToolCatalogPort,
@@ -8,15 +10,18 @@ from agent_platform.tools.application.ports import (
     ToolAuthorizationPort,
     ToolAdapterPort,
     ToolAdapterRegistryPort,
-    CredentialResolverPort,
     ToolCallRepositoryPort,
     SchemaValidatorPort,
 )
-from agent_platform.tools.application.authorization import SimpleToolAuthorization
-from agent_platform.secrets.application.credential_resolver import (
-    CredentialResolverPort as CredResolverPort,
-    ResolvedCredential,
+from agent_platform.tools.application.errors import (
+    ToolConfigurationError,
+    ToolExecutionError,
+    ToolNotAuthorizedError,
+    ToolNotDeclaredError,
+    ToolUnavailableError,
 )
+from agent_platform.tools.application.contracts import ToolInvocationResult
+from agent_platform.secrets.domain.references import SecretValue as ResolvedCredential
 
 
 class ToolGateway:
@@ -32,7 +37,7 @@ class ToolGateway:
         bindings: AgentToolBindingPort,
         authorization: ToolAuthorizationPort,
         adapter_registry: ToolAdapterRegistryPort,
-        credential_resolver: CredResolverPort,
+        credential_resolver,
         schema_validator: SchemaValidatorPort,
         call_repository: ToolCallRepositoryPort,
         audit,
@@ -81,17 +86,21 @@ class ToolGateway:
             request.arguments,
         )
 
+        principal_id = getattr(context, "user_id", None) or getattr(context, "requested_by", None)
+        if principal_id is None:
+            raise ToolNotAuthorizedError()
+
         auth_result = await self.authorization.authorize(
             tenant_id=context.tenant_id,
             agent_id=context.agent_id,
             agent_version_id=context.agent_version_id,
-            principal_id=context.user_id,
+            principal_id=principal_id,
             tool=definition,
             action=action,
             target=target,
         )
 
-        if auth_result != ToolAuthorizationDecision.ALLOWED:
+        if auth_result not in (True, ToolAuthorizationDecision.ALLOWED):
             raise ToolNotAuthorizedError()
 
         # Step 5: Credential resolution (only after authorization passes)
@@ -151,9 +160,7 @@ class ToolGateway:
                 call_id=call_id,
                 result={
                     **safe_result,
-                    "tool_duration_ms": int(
-                        (completed_at - started_at).total_seconds() * 1000
-                    ),
+                    "tool_duration_ms": int((completed_at - started_at).total_seconds() * 1000),
                 },
             )
 
@@ -229,16 +236,16 @@ class ToolGateway:
         """
         # Simple extraction based on tool identifier
         # In production, this would be tool-type-specific logic
-        if tool_identifier.startswith("github."):
-            # GitHub tools: extract operation from arguments
-            operation = arguments.get("operation", "read")
-            repo = arguments.get("repository", "")
-            return (operation, repo)
-        elif tool_identifier.startswith("rest."):
-            # REST tools: extract method and path
-            method = arguments.get("method", "GET")
-            path = arguments.get("path", "/")
-            return (method, path)
+        if tool_identifier == "github.pull_request.read":
+            return ("read", arguments.get("repository", ""))
+        if tool_identifier == "github.pull_request.create":
+            return ("write", arguments.get("repository", ""))
+        if tool_identifier == "github.repository.read":
+            return ("read", arguments.get("repository", ""))
+        if tool_identifier.startswith("rest."):
+            method = str(arguments.get("method", "GET")).upper()
+            action = "read" if method in {"GET", "HEAD"} else "write"
+            return (action, arguments.get("registered_operation", ""))
         else:
             # Default: read operation, no specific target
             return (ToolAuthorizationDecision.READ.value, None)

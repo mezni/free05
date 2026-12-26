@@ -1,3 +1,4 @@
+from uuid import UUID
 from typing import Protocol
 
 from agent_platform.hooks.domain.contracts import HookRequest, HookResult

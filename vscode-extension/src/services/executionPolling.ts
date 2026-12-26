@@ -26,11 +26,15 @@ export async function waitForExecution(
     }
 
     await new Promise<void>((resolve, reject) => {
-      const timer = setTimeout(resolve, interval);
+      let subscription: vscode.Disposable | undefined;
+      const timer = setTimeout(() => {
+        subscription?.dispose();
+        resolve();
+      }, interval);
 
-      const subscription = cancellation.onCancellationRequested(() => {
+      subscription = cancellation.onCancellationRequested(() => {
         clearTimeout(timer);
-        subscription.dispose();
+        subscription?.dispose();
         reject(new Error("Execution monitoring cancelled."));
       });
     });

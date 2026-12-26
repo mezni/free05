@@ -1,3 +1,4 @@
+from uuid import UUID
 import asyncio
 
 from agent_platform.hooks.domain.enums import (
@@ -150,9 +151,7 @@ class ExecuteHooks:
         return replace(
             request,
             input_payload=(
-                result.input_payload
-                if result.input_payload is not None
-                else request.input_payload
+                result.input_payload if result.input_payload is not None else request.input_payload
             ),
             output_payload=(
                 result.output_payload

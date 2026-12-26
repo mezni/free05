@@ -62,16 +62,10 @@ class TenantModel(Base):
 class TenantMembershipModel(Base):
     __tablename__ = "tenant_memberships"
     __table_args__ = (
-        UniqueConstraint(
-            "tenant_id", "user_id", name="uq_tenant_memberships_tenant_user"
-        ),
+        UniqueConstraint("tenant_id", "user_id", name="uq_tenant_memberships_tenant_user"),
         UniqueConstraint("tenant_id", "id", name="uq_tenant_memberships_tenant_id_id"),
-        ForeignKeyConstraint(
-            ["tenant_id"], ["tenants.id"], name="fk_tenant_memberships_tenant"
-        ),
-        ForeignKeyConstraint(
-            ["user_id"], ["users.id"], name="fk_tenant_memberships_user"
-        ),
+        ForeignKeyConstraint(["tenant_id"], ["tenants.id"], name="fk_tenant_memberships_tenant"),
+        ForeignKeyConstraint(["user_id"], ["users.id"], name="fk_tenant_memberships_user"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)

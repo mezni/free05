@@ -187,9 +187,9 @@ async def test_repository_outside_allowlist(
         execution_id=execution_id_from_response,
     )
     # Status should not be succeeded with a github.com URL
-    assert status.status != "succeeded" or not status.result.get(
-        "pull_request_url", ""
-    ).startswith("https://github.com/acme/billing-service")
+    assert status.status != "succeeded" or not status.result.get("pull_request_url", "").startswith(
+        "https://github.com/acme/billing-service"
+    )
 
 
 @pytest.mark.asyncio
@@ -235,9 +235,9 @@ async def test_grant_revoked_after_submission(
         principal=authenticated_developer,
         execution_id=execution_id,
     )
-    assert status.status != "succeeded" or not status.result.get(
-        "pull_request_url", ""
-    ).startswith("https://github.com/acme/billing-service")
+    assert status.status != "succeeded" or not status.result.get("pull_request_url", "").startswith(
+        "https://github.com/acme/billing-service"
+    )
 
 
 @pytest.mark.asyncio
@@ -313,10 +313,7 @@ async def test_github_adapter_times_out(
 
     # Should have failed with a timeout error code
     assert status.status == "failed"
-    assert (
-        status.error_code == "tool_execution_failed"
-        or status.error_code == "hook_timeout"
-    )
+    assert status.error_code == "tool_execution_failed" or status.error_code == "hook_timeout"
 
 
 @pytest.mark.asyncio
@@ -353,9 +350,9 @@ async def test_github_responds_with_invalid_response(
     )
 
     # Should not succeed with a valid PR URL
-    assert status.status != "succeeded" or not status.result.get(
-        "pull_request_url", ""
-    ).startswith("https://github.com/acme/billing-service")
+    assert status.status != "succeeded" or not status.result.get("pull_request_url", "").startswith(
+        "https://github.com/acme/billing-service"
+    )
 
 
 @pytest.mark.asyncio

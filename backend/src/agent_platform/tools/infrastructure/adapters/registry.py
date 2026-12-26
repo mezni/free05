@@ -24,7 +24,7 @@ class ToolAdapterRegistry:
         try:
             return self._adapters[adapter_key]
         except KeyError as exc:
-            from agent_platform.tools.api.schemas import ToolUnavailableError
+            from agent_platform.tools.application.errors import ToolUnavailableError
 
             raise ToolUnavailableError() from exc
 

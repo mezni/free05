@@ -12,6 +12,8 @@ Security:
 - Never accept an arbitrary URL from an agent
 """
 
+from typing import Any
+
 import json
 from urllib.parse import urlparse
 

@@ -28,8 +28,12 @@ class SecretValue:
         """
         return self._value
 
+    async def close(self) -> None:
+        # Python cannot guarantee zeroization; drop the reference promptly.
+        self._value = ""
+
     def __repr__(self) -> str:
-        return f"SecretValue(provider={self._reference.provider}, ref={self._reference.reference})"
+        return "SecretValue([REDACTED])"
 
 
 class SecretProviderPort(Protocol):

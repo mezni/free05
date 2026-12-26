@@ -1,3 +1,4 @@
+from uuid import UUID
 from typing import Any
 
 from agent_platform.tools.domain.enums import ToolAuthorizationDecision
@@ -46,12 +47,12 @@ class SimpleToolAuthorization:
             return ToolAuthorizationDecision.DENIED
 
         # Check 3: Grant must authorize the specific action
-        if not self._has_action_grant(tenant_id, tool.identifier, tool.version, action):
+        if not self._has_action_grant(tenant_id, agent_id, tool.identifier, tool.version, action):
             return ToolAuthorizationDecision.DENIED
 
         # Check 4: Target resource must be within scopes
         if not self._within_scopes(
-            tenant_id, tool.identifier, tool.version, target or ""
+            tenant_id, agent_id, tool.identifier, tool.version, target or ""
         ):
             return ToolAuthorizationDecision.DENIED
 
@@ -73,6 +74,7 @@ class SimpleToolAuthorization:
                 and grant.tool_identifier == tool_identifier
                 and grant.tool_version == tool_version
                 and grant.active
+                and getattr(grant, "subject_id", None) == agent_id
             ):
                 # Agent grants are scoped to the agent version implicitly
                 # through the agent_id check at the API level
@@ -82,6 +84,7 @@ class SimpleToolAuthorization:
     def _has_action_grant(
         self,
         tenant_id: UUID,
+        agent_id: UUID,
         tool_identifier: str,
         tool_version: str,
         action: str,
@@ -93,6 +96,8 @@ class SimpleToolAuthorization:
                 and grant.tool_identifier == tool_identifier
                 and grant.tool_version == tool_version
                 and grant.active
+                and grant.subject_type.value == "agent"
+                and grant.subject_id == agent_id
                 and action in grant.allowed_actions
             ):
                 return True
@@ -101,6 +106,7 @@ class SimpleToolAuthorization:
     def _within_scopes(
         self,
         tenant_id: UUID,
+        agent_id: UUID,
         tool_identifier: str,
         tool_version: str,
         target: str,
@@ -112,10 +118,11 @@ class SimpleToolAuthorization:
                 and grant.tool_identifier == tool_identifier
                 and grant.tool_version == tool_version
                 and grant.active
+                and grant.subject_type.value == "agent"
+                and grant.subject_id == agent_id
             ):
-                if not grant.resource_scopes:
-                    # No specific scopes = authorized for any target
-                    return True
-                if target in grant.resource_scopes:
+                # Empty scope lists are deny-by-default. A wildcard must be
+                # explicit and should be granted only by an administrator.
+                if target in grant.resource_scopes or "*" in grant.resource_scopes:
                     return True
         return False

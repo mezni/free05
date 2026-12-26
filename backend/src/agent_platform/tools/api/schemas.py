@@ -76,18 +76,18 @@ class ToolNotDeclaredError(BaseModel):
     """Raised when the agent version is not bound to use this tool."""
 
     error_code: str = "tool_not_declared"
-    message: "The agent version is not authorized to use this tool"
+    message: str = "The agent version is not authorized to use this tool"
 
 
 class ToolNotAuthorizedError(BaseModel):
     """Raised when the agent is not authorized to invoke this tool."""
 
     error_code: str = "tool_not_authorized"
-    message: "The agent is not authorized to invoke this tool"
+    message: str = "The agent is not authorized to invoke this tool"
 
 
 class ToolConfigurationError(BaseModel):
     """Raised when a tool is misconfigured."""
 
     error_code: str = "tool_configuration_error"
-    message: "The tool is misconfigured"
+    message: str = "The tool is misconfigured"

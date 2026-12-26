@@ -152,9 +152,7 @@ class TestAgentAccessService:
         agent = AgentModel(
             id=UUID("33333333-3333-4333-8333-333333333333"),
             tenant_id=UUID("11111111-1111-4111-8111-111111111111"),
-            owner_user_id=UUID(
-                "88888888-8888-4888-8888-888888888888"
-            ),  # Different owner
+            owner_user_id=UUID("88888888-8888-4888-8888-888888888888"),  # Different owner
             name="Test Agent",
             slug="test-agent",
             description="A test agent",
@@ -198,9 +196,7 @@ class TestAgentAccessService:
         agent = AgentModel(
             id=UUID("33333333-3333-4333-8333-333333333333"),
             tenant_id=UUID("11111111-1111-4111-8111-111111111111"),
-            owner_user_id=UUID(
-                "88888888-8888-4888-8888-888888888888"
-            ),  # Different owner
+            owner_user_id=UUID("88888888-8888-4888-8888-888888888888"),  # Different owner
             name="Test Agent",
             slug="test-agent",
             description="A test agent",
@@ -245,9 +241,7 @@ class TestAgentAccessService:
         agent = AgentModel(
             id=UUID("33333333-3333-4333-8333-333333333333"),
             tenant_id=UUID("11111111-1111-4111-8111-111111111111"),
-            owner_user_id=UUID(
-                "88888888-8888-4888-8888-888888888888"
-            ),  # Different owner
+            owner_user_id=UUID("88888888-8888-4888-8888-888888888888"),  # Different owner
             name="Test Agent",
             slug="test-agent",
             description="A test agent",
@@ -312,9 +306,7 @@ class TestAgentAccessService:
         agent = AgentModel(
             id=UUID("33333333-3333-4333-8333-333333333333"),
             tenant_id=UUID("11111111-1111-4111-8111-111111111111"),
-            owner_user_id=UUID(
-                "88888888-8888-4888-8888-888888888888"
-            ),  # Different owner
+            owner_user_id=UUID("88888888-8888-4888-8888-888888888888"),  # Different owner
             name="Test Agent",
             slug="test-agent",
             description="A test agent",
@@ -380,9 +372,7 @@ class TestAgentAccessService:
         agent = AgentModel(
             id=UUID("33333333-3333-4333-8333-333333333333"),
             tenant_id=UUID("11111111-1111-4111-8111-111111111111"),
-            owner_user_id=UUID(
-                "88888888-8888-4888-8888-888888888888"
-            ),  # Different owner
+            owner_user_id=UUID("88888888-8888-4888-8888-888888888888"),  # Different owner
             name="Test Agent",
             slug="test-agent",
             description="A test agent",
@@ -394,10 +384,8 @@ class TestAgentAccessService:
         # Remove the team membership
         membership_to_remove = await db_session.execute(
             select(TeamMembershipModel).where(
-                TeamMembershipModel.user_id
-                == UUID("33333333-3333-4333-8333-333333333333"),
-                TeamMembershipModel.team_id
-                == UUID("44444444-4444-4444-8444-444444444444"),
+                TeamMembershipModel.user_id == UUID("33333333-3333-4333-8333-333333333333"),
+                TeamMembershipModel.team_id == UUID("44444444-4444-4444-8444-444444444444"),
             )
         )
         membership_to_remove = membership_to_remove.scalar_one_or_none()
@@ -434,9 +422,7 @@ class TestAgentAccessService:
         agent = AgentModel(
             id=UUID("33333333-3333-4333-8333-333333333333"),
             tenant_id=UUID("11111111-1111-4111-8111-111111111111"),
-            owner_user_id=UUID(
-                "88888888-8888-4888-8888-888888888888"
-            ),  # Different owner
+            owner_user_id=UUID("88888888-8888-4888-8888-888888888888"),  # Different owner
             name="Test Agent",
             slug="test-agent",
             description="A test agent",
@@ -465,9 +451,7 @@ class TestAgentAccessService:
             assert isinstance(e, ForbiddenError)
 
     @pytest.mark.asyncio
-    async def test_grant_from_another_tenant_cannot_be_created(
-        self, db_session
-    ) -> None:
+    async def test_grant_from_another_tenant_cannot_be_created(self, db_session) -> None:
         """Grant from another tenant should not be creatable."""
         from agent_platform.agents.application.access_service import AgentAccessService
         from agent_platform.agents.domain.enums import AccessLevel
@@ -514,9 +498,7 @@ class TestAgentAccessService:
         agent = AgentModel(
             id=UUID("33333333-3333-4333-8333-333333333333"),
             tenant_id=UUID("11111111-1111-4111-8111-111111111111"),
-            owner_user_id=UUID(
-                "88888888-8888-4888-8888-888888888888"
-            ),  # Different owner
+            owner_user_id=UUID("88888888-8888-4888-8888-888888888888"),  # Different owner
             name="Test Agent",
             slug="test-agent",
             description="A test agent",
@@ -567,9 +549,7 @@ class TestAgentAccessService:
         agent = AgentModel(
             id=UUID("33333333-3333-4333-8333-333333333333"),
             tenant_id=UUID("11111111-1111-4111-8111-111111111111"),
-            owner_user_id=UUID(
-                "88888888-8888-4888-8888-888888888888"
-            ),  # Different owner
+            owner_user_id=UUID("88888888-8888-4888-8888-888888888888"),  # Different owner
             name="Archived Agent",
             slug="archived-agent",
             description="An archived agent",
@@ -597,9 +577,7 @@ class TestAgentAccessService:
             assert isinstance(e, ForbiddenError)
 
     @pytest.mark.asyncio
-    async def test_user_with_forged_jwt_role_no_additional_access(
-        self, db_session
-    ) -> None:
+    async def test_user_with_forged_jwt_role_no_additional_access(self, db_session) -> None:
         """User with forged JWT role should not get additional access."""
         from agent_platform.agents.domain.enums import AccessLevel
 
@@ -609,9 +587,7 @@ class TestAgentAccessService:
         agent = AgentModel(
             id=UUID("33333333-3333-4333-8333-333333333333"),
             tenant_id=UUID("11111111-1111-4111-8111-111111111111"),
-            owner_user_id=UUID(
-                "88888888-8888-4888-8888-888888888888"
-            ),  # Different owner
+            owner_user_id=UUID("88888888-8888-4888-8888-888888888888"),  # Different owner
             name="Test Agent",
             slug="test-agent",
             description="A test agent",
@@ -640,9 +616,7 @@ class TestAgentAccessService:
             assert isinstance(e, ForbiddenError)
 
     @pytest.mark.asyncio
-    async def test_non_owner_non_admin_attempts_grant_management_403(
-        self, db_session
-    ) -> None:
+    async def test_non_owner_non_admin_attempts_grant_management_403(self, db_session) -> None:
         """Non-owner, non-admin should not be able to grant management access."""
         from agent_platform.agents.application.access_service import AgentAccessService
         from agent_platform.agents.domain.enums import AccessLevel
@@ -653,9 +627,7 @@ class TestAgentAccessService:
         agent = AgentModel(
             id=UUID("33333333-3333-4333-8333-333333333333"),
             tenant_id=UUID("11111111-1111-4111-8111-111111111111"),
-            owner_user_id=UUID(
-                "88888888-8888-4888-8888-888888888888"
-            ),  # Different owner
+            owner_user_id=UUID("88888888-8888-4888-8888-888888888888"),  # Different owner
             name="Test Agent",
             slug="test-agent",
             description="A test agent",
@@ -741,9 +713,7 @@ class TestAgentAccessService:
         agent = AgentModel(
             id=UUID("33333333-3333-4333-8333-333333333333"),
             tenant_id=UUID("11111111-1111-4111-8111-111111111111"),
-            owner_user_id=UUID(
-                "88888888-8888-4888-8888-888888888888"
-            ),  # Different owner
+            owner_user_id=UUID("88888888-8888-4888-8888-888888888888"),  # Different owner
             name="Test Agent",
             slug="test-agent",
             description="A test agent",
@@ -820,9 +790,7 @@ class TestAgentAccessService:
         agent = AgentModel(
             id=UUID("33333333-3333-4333-8333-333333333333"),
             tenant_id=UUID("11111111-1111-4111-8111-111111111111"),
-            owner_user_id=UUID(
-                "88888888-8888-4888-8888-888888888888"
-            ),  # Different owner
+            owner_user_id=UUID("88888888-8888-4888-8888-888888888888"),  # Different owner
             name="Test Agent",
             slug="test-agent",
             description="A test agent",
@@ -930,9 +898,7 @@ class TestAgentAccessService:
         agent = AgentModel(
             id=UUID("33333333-3333-4333-8333-333333333333"),
             tenant_id=UUID("11111111-1111-4111-8111-111111111111"),
-            owner_user_id=UUID(
-                "88888888-8888-4888-8888-888888888888"
-            ),  # Different owner
+            owner_user_id=UUID("88888888-8888-4888-8888-888888888888"),  # Different owner
             name="Test Agent",
             slug="test-agent",
             description="A test agent",

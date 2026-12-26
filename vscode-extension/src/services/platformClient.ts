@@ -62,29 +62,28 @@ export class PlatformClient {
     return (await response.json()) as T;
   }
 
-  registerAgent(
-    definition: Record<string, unknown>
-  ): Promise<AgentRegistrationResponse> {
+  registerAgent(name: string, description = ""): Promise<AgentRegistrationResponse> {
     return this.request("/api/v1/agents", {
       method: "POST",
-      body: JSON.stringify(definition)
+      body: JSON.stringify({ name, description })
     });
   }
 
   createVersion(
     agentId: string,
+    version: string,
     definition: Record<string, unknown>
   ): Promise<AgentVersionResponse> {
     return this.request(`/api/v1/agents/${encodeURIComponent(agentId)}/versions`, {
       method: "POST",
-      body: JSON.stringify(definition)
+      body: JSON.stringify({ version, definition })
     });
   }
 
-  publishAgent(agentId: string): Promise<unknown> {
+  publishAgent(agentId: string, versionId: string): Promise<unknown> {
     return this.request(
       `/api/v1/agents/${encodeURIComponent(agentId)}/publish`,
-      { method: "POST" }
+      { method: "POST", body: JSON.stringify({ version_id: versionId }) }
     );
   }
 

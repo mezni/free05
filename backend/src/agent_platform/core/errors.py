@@ -50,3 +50,9 @@ class AuthorizationError(ApplicationError):
     code = "AUTHORIZATION_ERROR"
     message = "Insufficient permissions."
     status_code = 403
+
+
+class RateLimitError(ApplicationError):
+    code = "RATE_LIMITED"
+    message = "The request rate limit was exceeded."
+    status_code = 429

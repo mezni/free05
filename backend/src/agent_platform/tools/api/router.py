@@ -1,7 +1,9 @@
+from uuid import UUID
+from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from agent_platform.tools.application.services.tool_gateway import ToolGateway
-from agent_platform.tools.application.schemas import (
+from agent_platform.tools.api.schemas import (
     ToolInvocationRequest,
     ToolInvocationResult,
     ToolDefinition,

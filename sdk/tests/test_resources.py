@@ -63,9 +63,7 @@ async def test_register_agent_success():
     client._transport._owns_client = True
 
     try:
-        await client.agents.register(
-            name="billing-assistant", description="Billing support"
-        )
+        await client.agents.register(name="billing-assistant", description="Billing support")
 
         assert observed["method"] == "POST"
         assert observed["path"] == "/api/v1/agents"
@@ -109,9 +107,7 @@ async def test_register_agent_with_description():
     client._transport._owns_client = True
 
     try:
-        await client.agents.register(
-            name="billing-assistant", description="Billing support"
-        )
+        await client.agents.register(name="billing-assistant", description="Billing support")
 
         assert observed["method"] == "POST"
         assert observed["path"] == "/api/v1/agents"

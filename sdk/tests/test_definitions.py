@@ -45,9 +45,7 @@ def test_duplicate_tool_requirements_are_rejected():
 
 
 def test_definition_is_immutable():
-    definition = (
-        AgentBuilder("billing-assistant").runtime("billing_agent:create_agent").build()
-    )
+    definition = AgentBuilder("billing-assistant").runtime("billing_agent:create_agent").build()
 
     with pytest.raises(ValidationError):
         definition.schema_version = "2.0"

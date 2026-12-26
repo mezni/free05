@@ -1,48 +1,53 @@
 # MVP1 Integration Checklist
 
+Status as of the reviewed archive. `[x]` implemented in the current control-plane path; `[~]` partial/scaffolding; `[ ]` not implemented or not verified.
+
 ## Control plane
-- [ ] Authentication validates issuer, audience and token expiry.
-- [ ] Tenant membership is resolved from persistence.
-- [ ] Agent access is checked at execution submission.
+- [x] JWT validation checks issuer, audience, expiry, and signing key.
+- [x] Tenant membership is resolved from persistence.
+- [x] Agent access is checked at execution submission.
 - [ ] Agent access is checked again by the worker.
-- [ ] Published agent versions are immutable.
+- [x] Published agent versions are immutable through the registry repository.
 
 ## Execution
-- [ ] Execution and outbox records are committed atomically.
-- [ ] Worker claims are concurrency-safe.
-- [ ] Duplicate messages do not execute an operation twice.
-- [ ] Execution state transitions are validated.
-- [ ] Failed execution is not overwritten by a retry.
+- [x] Execution and outbox records are committed atomically by the submission API.
+- [ ] Worker claims are concurrency-safe in the running worker implementation.
+- [ ] Duplicate messages are proven not to execute an operation twice.
+- [x] Execution domain transitions validate queued/running/terminal states.
+- [ ] Worker retries cannot overwrite terminal state in an operational worker.
+- [ ] PostgreSQL worker consumes the outbox.
 
 ## Hooks
-- [ ] Hook references are validated during publication.
-- [ ] Hook implementations are platform-owned.
-- [ ] Hook authorization and policy failures fail closed.
-- [ ] After-execution hooks run when runtime execution fails.
+- [~] Hook contracts and trusted in-process registry exist.
+- [ ] Hook references are validated and persisted atomically during publication.
+- [x] Hook implementations are platform-owned, not supplied by agent definitions.
+- [ ] Hook authorization/policy failures are fully integrated with the worker.
+- [ ] After-execution hooks are proven to run when runtime execution fails.
 
 ## Tools
-- [ ] Tool requirements do not grant permissions.
-- [ ] Tool grants are tenant-scoped.
-- [ ] Grant revocation takes effect on the next authorization check.
-- [ ] Credentials are resolved only after authorization.
-- [ ] All operations pass through Tool Gateway.
-- [ ] Adapter and resource scopes are enforced.
+- [x] Agent tool requirements are separate from permission grants.
+- [~] In-memory authorization checks exact tenant/agent/action/resource scope.
+- [ ] Persistent tool grants are connected to the runtime.
+- [ ] Grant revocation is rechecked by the worker immediately before each call.
+- [ ] Credentials are resolved only after authorization in a fully wired gateway.
+- [ ] All runtime tool operations pass through the Tool Gateway.
+- [~] Adapter stubs exist; production GitHub/MCP/REST integrations are not wired.
 
 ## Secrets
-- [ ] No secret values in agent definitions.
-- [ ] Secret access is audited.
-- [ ] Credentials are never exposed to the agent or LLM.
-- [ ] Credential rotation works without changing agent versions.
+- [x] Definitions store secret references, not secret values.
+- [ ] Secret access is persisted in an audit log.
+- [ ] Credentials are never exposed to agent code or an LLM through the runtime.
+- [ ] Credential rotation is verified end to end.
 
 ## Observability
-- [ ] API and worker share trace context.
-- [ ] Lifecycle events are persisted.
-- [ ] Tool authorization decisions are visible.
-- [ ] Sensitive payloads are redacted.
+- [ ] API and worker share trace context in a running deployment.
+- [~] Execution-event schema and trace concepts exist; writer/query integration is incomplete.
+- [ ] Tool authorization decisions are persisted and queryable.
+- [ ] Sensitive payload redaction is proven across all sinks.
 - [ ] Portal trace access is tenant-authorized.
 
 ## Developer experience
-- [ ] Python SDK uses the published API contract.
-- [ ] VS Code extension authenticates securely.
-- [ ] Execution status polling works.
-- [ ] Trace links open the correct execution.
+- [x] Python SDK registration/version/publication and execution request contracts are unit tested.
+- [~] VS Code extension supports local manual token storage and request submission.
+- [~] Execution status endpoint is available; no worker advances the status yet.
+- [ ] Trace links open a functional execution detail view.

@@ -23,9 +23,7 @@ class JwtValidator:
         if not settings.algorithms:
             raise ValueError("At least one JWT algorithm is required")
 
-        if any(
-            algorithm not in {"RS256", "ES256"} for algorithm in settings.algorithms
-        ):
+        if any(algorithm not in {"RS256", "ES256"} for algorithm in settings.algorithms):
             raise ValueError("Only asymmetric JWT algorithms are allowed")
 
         self.settings = settings

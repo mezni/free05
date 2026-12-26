@@ -12,9 +12,7 @@ class HookCatalogRepository:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
-    async def get_active(
-        self, identifier: str, version: str
-    ) -> HookCatalogModel | None:
+    async def get_active(self, identifier: str, version: str) -> HookCatalogModel | None:
         """Get an active hook definition from the catalog."""
         stmt = select(HookCatalogModel).where(
             HookCatalogModel.identifier == identifier,

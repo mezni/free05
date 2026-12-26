@@ -34,6 +34,5 @@ class DockerSecretProvider:
 
         # Last resort: raise a clear error rather than silently returning None
         raise FileNotFoundError(
-            f"Secret not found: Docker secret at {secret_path} "
-            f"and env var {env_var_name} not set"
+            f"Secret not found: Docker secret at {secret_path} and env var {env_var_name} not set"
         )

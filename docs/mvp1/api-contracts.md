@@ -1,379 +1,132 @@
 # MVP1 API Contracts
 
-## Canonical contracts for each boundary. Do not let SDK, extension, API, and worker independently invent field names or response shapes.
+This document records the contracts currently implemented by the API, and separates them from future contracts that are not yet available.
 
----
+## 1. Agent registration, versioning, and publication
 
-## 1. Execution Submission
+### Register agent
 
-### Request — JSON POST body
+`POST /api/v1/agents`
 
 ```json
 {
-  "version_id": "published-agent-version-uuid",
-  "input": {
-    "task": "Review the billing changes and prepare a pull request",
-    "repository": "acme/billing-service",
-    "base_branch": "main",
-    "head_branch": "feature/invoice-validation"
+  "name": "Billing Assistant",
+  "description": "Reviews billing changes."
+}
+```
+
+The caller must be authenticated and have the `tenant_admin` role. The tenant and owner are derived from the authenticated principal.
+
+### Create version
+
+`POST /api/v1/agents/{agent_id}/versions`
+
+```json
+{
+  "version": "1.0.0",
+  "definition": {
+    "schema_version": "1.0",
+    "agent": { "name": "Billing Assistant", "description": "Reviews billing changes." },
+    "runtime": { "type": "python", "entrypoint": "platform.billing_invoice_review:execute" },
+    "tools": [],
+    "hooks": { "before_execution": [], "after_execution": [] },
+    "security": { "required_permissions": ["agent.execute"], "secret_references": [] }
   }
 }
 ```
 
-### Response — HTTP 202 Accepted
+The server validates and fingerprints the definition. A definition's tool requirements do not grant permission to use those tools.
+
+### Publish version
+
+`POST /api/v1/agents/{agent_id}/publish`
+
+```json
+{ "version_id": "published-agent-version-uuid" }
+```
+
+## 2. Execution submission (implemented; worker remains incomplete)
+
+`POST /api/v1/agents/{agent_id}/executions`
+
+Optional header: `Idempotency-Key: <1..255 characters>`.
+
+```json
+{
+  "version_id": "published-agent-version-uuid",
+  "input": { "invoice_id": "INV-1001" }
+}
+```
+
+The server derives tenant and requesting user from the authenticated principal, checks EXECUTE access, verifies the agent and version are published, enforces a 64 KiB JSON input limit, computes a canonical request fingerprint, and persists the execution and `execution.requested` outbox message in the same request transaction.
+
+HTTP 202 response:
 
 ```json
 {
   "execution_id": "execution-uuid",
-  "trace_id": "trace-id",
+  "trace_id": "trace-uuid",
   "agent_id": "agent-uuid",
   "agent_version_id": "agent-version-uuid",
-  "status": "queued"
-}
-```
-
-### Contract ownership
-
-| Contract | Owner |
-|---|---|
-| Agent definition | Python SDK |
-| Agent publication | Registry API |
-| Execution submission | Execution API |
-| Execution state | Execution domain |
-
-### Important notes
-
-- The backend must derive the tenant, requesting user, and permissions from the authenticated principal. **Never** accept those fields from the JSON request.
-- The `status` field uses present-tense values: `queued`, `running`, `succeeded`, `failed`, `timed_out`.
-- The `trace_id` must be a UUID string that is consistent across API response, execution record, outbox event, and worker logs.
-
----
-
-## 2. Execution Status
-
-### GET /api/v1/executions/{execution_id}
-
-```json
-{
-  "execution_id": "execution-uuid",
-  "trace_id": "trace-id",
-  "status": "succeeded",
-  "result": {
-    "summary": "Pull request created",
-    "pull_request_url": "https://github.com/acme/billing-service/pull/123"
-  },
-  "error_code": null
-}
-```
-
-### Contract ownership
-
-| Contract | Owner |
-|---|---|
-| Execution state | Execution domain |
-
-### Important notes
-
-- The example URL is illustrative, not a real PR.
-- `result` contains sanitized output only. No raw prompts, credentials, or full inputs.
-- `error_code` is `null` for successful executions; otherwise a stable error code string.
-- The backend must re-fetch execution state from the database on each GET (not serve stale in-memory state).
-
----
-
-## 3. Execution Events
-
-### GET /api/v1/executions/{execution_id}/events
-
-Paginated, ordered sequence:
-
-```json
-{
-  "items": [
-    {
-      "sequence": 1,
-      "event_type": "execution.started",
-      "occurred_at": "2026-12-25T15:00:00Z",
-      "attributes": {}
-    },
-    {
-      "sequence": 2,
-      "event_type": "hook.completed",
-      "occurred_at": "2026-12-25T15:00:01Z",
-      "attributes": {
-        "hook_identifier": "billing.validate_invoice"
-      }
-    },
-    {
-      "sequence": 3,
-      "event_type": "tool.authorization.allowed",
-      "occurred_at": "2026-12-25T15:00:02Z",
-      "attributes": {
-        "tool_identifier": "github.pull_request.create"
-      }
-    }
-  ],
-  "next_cursor": null
-}
-```
-
-### Contract ownership
-
-| Contract | Owner |
-|---|---|
-| Event envelope | Observability module |
-
-### Important notes — **Redaction policy**
-
-- **SAFE_EVENT_FIELDS** allowlist: `step_name`, `tool_name`, `outcome`, `duration_ms`, `error_code`, `retry_count`
-- **Never include** in event attributes: `prompt`, `authorization_header`, `api_key`, `secret_value`, `full_input`, `customer_data`, raw repository contents
-- Only approved fields should enter the persisted event payload. This is a defense-in-depth measure, not a substitute for data classification and access controls.
-
----
-
-## 4. Tool Authorization (Gateway)
-
-### Request — ToolInvocationRequest
-
-```json
-{
-  "execution_id": "execution-uuid",
-  "agent_id": "agent-uuid",
-  "agent_version_id": "agent-version-uuid",
-  "tool_identifier": "github.pull_request.create",
-  "tool_version": "1.0",
-  "arguments": {
-    "repository": "acme/billing-service",
-    "base": "main",
-    "head": "feature/invoice-validation",
-    "title": "Billing review: invoice validation",
-    "body": "Review summary..."
-  },
-  "idempotency_key": "uuid"
-}
-```
-
-### Response — ToolInvocationResult
-
-```json
-{
-  "call_id": "call-uuid",
-  "status": "succeeded",
-  "output": {
-    "html_url": "https://github.com/acme/billing-service/pull/123",
-    "number": 123
-  },
-  "error_code": null
-}
-```
-
-### Contract ownership
-
-| Contract | Owner |
-|---|---|
-| Tool authorization | Tool Gateway |
-| Tool execution | Trusted adapter |
-
-### Important notes
-
-- The gateway **independently authorizes** every invocation, regardless of what the agent definition declares.
-- Credential resolution must **not** precede authorization.
-- Adapters are platform-installed implementations, not Python code supplied by an agent.
-- Response must not include credentials, internal exception messages, raw HTTP authorization headers, or unredacted provider responses.
-
----
-
-## 5. Agent Definition (SDK)
-
-### Tool requirement declaration
-
-```json
-{
-  "tools": [
-    {
-      "identifier": "github.pull_request.read",
-      "version": "1.0",
-      "required": true
-    },
-    {
-      "identifier": "github.pull_request.create",
-      "version": "1.0",
-      "required": true
-    }
-  ]
-}
-```
-
-### Class contract (Python SDK)
-
-```python
-from agent_platform_sdk import AgentBuilder
-from agent_platform_sdk.definitions.models import ToolRequirement
-
-agent = (
-    AgentBuilder("billing-review")
-    .require_tool(
-        ToolRequirement(
-            identifier="github.pull_request.read",
-            version="1.0",
-            required=True,
-        )
-    )
-    .require_tool(
-        ToolRequirement(
-            identifier="github.pull_request.create",
-            version="1.0",
-            required=True,
-        )
-    )
-    .build()
-)
-```
-
-### Contract ownership
-
-| Contract | Owner |
-|---|---|
-| Agent definition | Python SDK |
-
-### Important notes
-
-- The serialized definition can contain: `identifier`, `version`, `required`
-- It must **not** contain: `granted`, `allowed`, `credential_value`, `access_token`, arbitrary adapter class names, executable Python source, arbitrary endpoint URLs
-- The SDK is a declaration and invocation client, **not** an authorization authority.
-
----
-
-## 6. Hook Definition (SDK)
-
-### Tool requirement declaration
-
-```json
-{
-  "hooks": [
-    {
-      "identifier": "billing.validate_invoice",
-      "version": "1.0",
-      "point": "before_execution",
-      "order": 10
-    }
-  ]
-}
-```
-
-### Class contract (Python SDK)
-
-```python
-from agent_platform_sdk import AgentBuilder
-from agent_platform_sdk.definitions.models import HookReference
-
-agent = (
-    AgentBuilder("invoice-review")
-    .runtime("billing.invoice-review.v1")
-    .hooks(
-        HookReference(
-            identifier="billing.validate_invoice",
-            version="1.0",
-            point="before_execution",
-            order=10,
-        )
-    )
-    .build()
-)
-```
-
-### Contract ownership
-
-| Contract | Owner |
-|---|---|
-| Hook definitions | Python SDK |
-
-### Important notes
-
-- The SDK must accept typed `HookReference` and reject duplicate references or duplicate order positions.
-- This is a schema change from the earlier string-tuple contract. Do not silently reinterpret old string values.
-
----
-
-## 7. Tool Grant (Administrative API)
-
-### POST /api/v1/agents/{agent_id}/tools/grants
-
-```json
-{
-  "tool_identifier": "github.pull_request.create",
-  "tool_version": "1.0",
-  "allowed_actions": ["create"],
-  "resource_scopes": ["acme/billing-service"]
-}
-```
-
-### Response
-
-```json
-{
-  "id": "grant-uuid",
-  "tenant_id": "tenant-uuid",
-  "tool_identifier": "github.pull_request.create",
-  "tool_version": "1.0",
-  "subject_type": "agent",
-  "subject_id": "agent-uuid",
-  "allowed_actions": ["create"],
-  "resource_scopes": ["acme/billing-service"],
-  "active": true,
-  "granted_by": "admin-uuid",
+  "status": "queued",
   "created_at": "2026-12-25T15:00:00Z"
 }
 ```
 
-### Contract ownership
+Repeated requests with the same tenant, user, idempotency key, and request fingerprint return the original execution. Reuse of the key with a different request conflicts. A database uniqueness constraint handles concurrent key collisions.
 
-| Contract | Owner |
-|---|---|
-| Tool grants | Administrative API |
+**Important:** the outbox message is persisted, but the worker is not yet wired to the shared PostgreSQL database. Do not expect the status to progress beyond `queued` in this archive.
 
-### Important notes
+## 3. Execution status (implemented)
 
-- Only tenant administrators or authorized platform operators can manage grants.
-- A user with ordinary agent execution permission cannot grant themselves tools.
-- Every grant/revoke operation is audited.
-- A grant cannot authorize a tool version that is inactive or unavailable.
+`GET /api/v1/executions/{execution_id}`
 
----
+The query is tenant-scoped and requires VIEW access to the associated agent. It returns execution identifiers, status, timestamps, and a stable error code. The current endpoint does not return execution output or an event timeline.
 
-## 8. Secret Reference (SDK / Agent Definition)
+## 4. Execution events and traces (planned)
 
-```yaml
-security:
-  secret_references:
-    - github-billing-app-private-key
-```
+`GET /api/v1/executions/{execution_id}/events` is not implemented. The event schema examples in earlier drafts are design targets only. The portal currently does not query traces.
 
-### SecretValue contract
+## 5. Tool Gateway (planned integration)
+
+The Tool Gateway's intended contract is:
+
+1. Resolve an active platform catalog definition.
+2. Confirm the immutable agent version declares the tool.
+3. Validate input against the tool schema.
+4. Re-check an explicit active grant for the exact agent, action, and target scope.
+5. Resolve credentials only after authorization succeeds.
+6. Invoke a platform-installed adapter.
+7. Validate/redact output and persist audit/trace records.
+
+The application service and typed errors exist as scaffolding, but the catalog/grant/call repositories and dependency graph are not wired to the execution worker. The API tool routes are not part of the public MVP1 flow.
+
+## 6. Python SDK contract
 
 ```python
-from agent_platform.secrets.domain.references import SecretReference, SecretValue
+from agent_platform_sdk import AgentBuilder
 
-ref = SecretReference(provider="docker", reference="github-billing-app-private-key")
-secret = resolver.resolve(reference=ref)  # Returns SecretValue
-# Only reveal to adapter at execution time
-value = secret.reveal_for_adapter()
+definition = (
+    AgentBuilder("billing-assistant", "Billing review")
+    .runtime("platform.billing_invoice_review:execute")
+    .require_tool("github.pull_request.read")
+    .require_tool("github.pull_request.create")
+    .hooks(before_execution=("billing.validate_invoice",))
+    .security(required_permissions=("agent.execute",))
+    .build()
+)
+
+payload = definition.to_platform_payload()
 ```
 
-### Contract ownership
+SDK invocation uses `client.executions.invoke(agent_id, version_id=..., input=...)`. It targets the execution submission endpoint above. It can submit and parse the queued response; it cannot make the incomplete worker run.
 
-| Contract | Owner |
-|---|---|
-| Secret references | Agent definition |
-| Credential resolution | Credential Resolver |
+## 7. Security invariants
 
-### Important notes
-
-- The reference alone does **not** authorize access. The credential resolver must verify:
-  1. The reference is registered for the tenant
-  2. The agent is permitted to use the credential profile
-  3. The tool catalog entry requires that profile
-  4. The identity is allowed to access the secret
-  5. The requested operation is authorized
-- Secrets must **never** be included in LLM prompts, tool results, trace attributes, logs, exception messages, or audit event payloads.
-- Support two identity modes: Service identity (required for MVP1) and Delegated identity (interface only initially).
+- Tenant, user, and roles are resolved server-side from a validated JWT and active membership.
+- A tenant header selects a tenant context; it does not establish membership.
+- Agent declarations express requirements, never permissions.
+- Published agent versions are immutable.
+- Tool authorization is separate from agent EXECUTE authorization.
+- Credentials must never be resolved before tool authorization.
+- No secret values, bearer tokens, raw prompts, or unredacted business payloads belong in logs or traces.

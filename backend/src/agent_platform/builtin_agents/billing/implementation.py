@@ -145,6 +145,5 @@ class BillingAgent:
         # proper context. Here we simulate the contract.
         # TODO: wire through real gateway from worker bootstrap
         raise NotImplementedError(
-            "Gateway execution wired through worker bootstrap; "
-            "this method defines the contract."
+            "Gateway execution wired through worker bootstrap; this method defines the contract."
         )

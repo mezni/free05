@@ -81,9 +81,7 @@ async def test_e2e_demo_lifecycle(
         "tenant_id": str(UUID("11111111-1111-4111-8111-111111111111")),
     }
 
-    async with AgentPlatformClient(
-        sdk_cfg, StaticTokenProvider("test-token")
-    ) as client:
+    async with AgentPlatformClient(sdk_cfg, StaticTokenProvider("test-token")) as client:
         # Register the agent on the backend
         reg_result = await client.agents.register(
             name="invoice-review-agent",
@@ -145,9 +143,7 @@ async def test_e2e_demo_lifecycle(
         # --------------------------------------------------------------
         assert invoke_result.execution_id is not None, "execution_id must be set"
         assert invoke_result.trace_id is not None, "trace_id must be set"
-        assert invoke_result.status == "queued", (
-            f"Expected queued, got {invoke_result.status}"
-        )
+        assert invoke_result.status == "queued", f"Expected queued, got {invoke_result.status}"
         print("[e2e] Step 6 CONFIRMED: SDK received 202, execution ID and trace ID")
 
         # --------------------------------------------------------------

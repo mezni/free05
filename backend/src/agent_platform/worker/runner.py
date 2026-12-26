@@ -44,6 +44,10 @@ class WorkerRunner:
     async def stop(self) -> None:
         self._stopping.set()
 
+    async def close(self) -> None:
+        """Request a graceful stop before process shutdown."""
+        await self.stop()
+
     async def run(self) -> None:
         logger.info("Worker started", extra={"worker_id": self._worker_id})
 
@@ -62,9 +66,7 @@ class WorkerRunner:
                         OutboxMessageModel,
                     )
 
-                    stmt = select(OutboxMessageModel).where(
-                        OutboxMessageModel.id == message_id
-                    )
+                    stmt = select(OutboxMessageModel).where(OutboxMessageModel.id == message_id)
                     message = (await session.execute(statement)).scalar_one_or_none()
 
                     if message is None or message.processed_at is not None:

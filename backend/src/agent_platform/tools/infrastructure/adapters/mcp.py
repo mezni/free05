@@ -10,6 +10,8 @@ Security:
 - No MCP responses alter authorization policy
 """
 
+from typing import Any
+
 from agent_platform.tools.application.ports import ToolAdapterPort
 
 

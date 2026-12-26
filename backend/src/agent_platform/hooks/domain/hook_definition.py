@@ -1,3 +1,4 @@
+from agent_platform.hooks.domain.enums import HookFailurePolicy
 from dataclasses import dataclass
 from uuid import UUID
 

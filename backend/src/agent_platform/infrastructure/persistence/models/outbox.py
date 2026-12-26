@@ -11,13 +11,9 @@ from agent_platform.infrastructure.persistence.base import Base, TimestampMixin
 class OutboxMessageModel(TimestampMixin, Base):
     __tablename__ = "outbox_messages"
 
-    id: Mapped[UUID] = mapped_column(SQLAlchemyUUID(as_uuid=False), primary_key=True)
-    tenant_id: Mapped[UUID] = mapped_column(
-        SQLAlchemyUUID(as_uuid=False), nullable=False
-    )
-    aggregate_id: Mapped[UUID] = mapped_column(
-        SQLAlchemyUUID(as_uuid=False), nullable=False
-    )
+    id: Mapped[UUID] = mapped_column(SQLAlchemyUUID(as_uuid=True), primary_key=True)
+    tenant_id: Mapped[UUID] = mapped_column(SQLAlchemyUUID(as_uuid=True), nullable=False)
+    aggregate_id: Mapped[UUID] = mapped_column(SQLAlchemyUUID(as_uuid=True), nullable=False)
     event_type: Mapped[str] = mapped_column(String(100), nullable=False)
     payload: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(

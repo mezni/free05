@@ -135,9 +135,7 @@ class SqlAlchemyAgentVersionRepository(AgentVersionRepository):
         row = result.scalar_one_or_none()
         return self._to_domain(row) if row else None
 
-    async def list_for_agent(
-        self, *, tenant_id: UUID, agent_id: UUID
-    ) -> list[AgentVersion]:
+    async def list_for_agent(self, *, tenant_id: UUID, agent_id: UUID) -> list[AgentVersion]:
         result = await self.session.execute(
             select(AgentVersionModel)
             .where(

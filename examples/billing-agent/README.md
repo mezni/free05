@@ -1,36 +1,28 @@
 # Billing Agent Example
 
-This example demonstrates a declarative agent definition using the Agent Platform SDK.
+This example demonstrates the SDK's declarative definition and the intended register/version/publish request sequence.
 
-## Agent Definition
-
-The agent is defined in `agent.py` using the `AgentBuilder` API:
-
-- **Name**: Billing Assistant
-- **Description**: Reviews billing changes and prepares pull requests.
-- **Runtime**: Python with entrypoint `billing_agent:execute`
-- **Required tools**: `github.pull_request.read`, `github.pull_request.create`
-
-The agent definition is declarative - it declares requirements (tools, hooks) but does not grant access or deploy code. The platform resolves these to trusted, installed implementations.
-
-## Running the Agent
+## Build the definition
 
 ```bash
-# Set required environment variables
-export AGENT_PLATFORM_URL="http://localhost:8000"
-export AGENT_PLATFORM_TENANT_ID="<tenant-uuid>"
-export AGENT_PLATFORM_AGENT_ID="<agent-uuid>"
-export AGENT_PLATFORM_VERSION_ID="<published-version-uuid>"
-export AGENT_PLATFORM_TOKEN="<short-lived-token>"
-
-# Run the agent
-uv run python run.py
+uv run python examples/billing-agent/agent.py
 ```
 
-The SDK submits an execution to the platform and prints the execution ID, trace ID, and status.
+## Register and publish
 
-## Notes
+This requires a valid OIDC access token and a database-backed active tenant membership. The platform does not include a local OIDC provider or demo membership seeder yet.
 
-- The agent definition does not grant GitHub access or deploy the Python entrypoint.
-- The platform must resolve the entrypoint to a trusted, installed implementation.
-- See the SDK documentation for the exact `AgentBuilder` and `HookReference` signatures.
+```bash
+export AGENT_PLATFORM_URL="http://localhost:8000"
+export AGENT_PLATFORM_TENANT_ID="<tenant-uuid>"
+export AGENT_PLATFORM_TOKEN="<short-lived-oidc-token>"
+uv run python examples/billing-agent/register.py
+```
+
+The script prints the real agent and version IDs returned by the API.
+
+## Execution status
+
+`run.py` uses the SDK's current `executions.invoke` method, but the execution API route, worker persistence, and trusted billing runtime are not fully wired in this archive. Do not expect it to complete an execution yet. See [`docs/REVIEW.md`](../../docs/REVIEW.md) for the remaining work.
+
+Agent definitions declare tool requirements; they do not grant tool permissions. Never add credentials or tokens to the definition file.

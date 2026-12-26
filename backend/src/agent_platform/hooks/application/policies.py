@@ -10,8 +10,5 @@ class HookExecutionPolicy:
     allow_continue_on_failure: bool = False
 
     def validate(self, failure_policy: HookFailurePolicy) -> None:
-        if (
-            failure_policy == HookFailurePolicy.CONTINUE
-            and not self.allow_continue_on_failure
-        ):
+        if failure_policy == HookFailurePolicy.CONTINUE and not self.allow_continue_on_failure:
             raise ValueError("Continue-on-failure is not permitted by platform policy")

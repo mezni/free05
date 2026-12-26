@@ -9,6 +9,8 @@ Security:
 - All operations go through the Tool Gateway authorization boundary
 """
 
+from typing import Any
+
 from agent_platform.tools.application.ports import ToolAdapterPort
 
 

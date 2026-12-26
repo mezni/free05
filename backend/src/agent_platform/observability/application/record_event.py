@@ -1,3 +1,4 @@
+from typing import Any
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
@@ -13,6 +14,7 @@ from agent_platform.observability.domain.event_types import (
     STEP_COMPLETED,
 )
 from agent_platform.observability.domain.execution_event import ExecutionEvent
+from agent_platform.infrastructure.persistence.models.execution_event import ExecutionEventModel
 
 
 class ExecutionEventRecord:
@@ -78,6 +80,3 @@ class ExecutionEventRecord:
             payload=payload,
             trace_id=trace_id,
         )
-
-
-EOF

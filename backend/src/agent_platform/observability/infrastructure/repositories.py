@@ -1,3 +1,6 @@
+from datetime import UTC, datetime
+from typing import Any
+from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -71,7 +74,7 @@ class ExecutionEventRepository:
                 "sequence": e.sequence,
                 "event_type": e.event_type,
                 "occurred_at": e.occurred_at.isoformat() if e.occurred_at else None,
-                "payload": {},  # payload stored as string, parse as needed
+                "payload": e.payload or {},
                 "trace_id": str(e.trace_id) if e.trace_id else None,
                 "span_id": e.span_id,
             }
@@ -80,9 +83,7 @@ class ExecutionEventRepository:
 
     async def get_trace(self, trace_id: UUID) -> dict[str, Any] | None:
         """Retrieve trace information by trace ID."""
-        stmt = select(ExecutionEventModel).where(
-            ExecutionEventModel.trace_id == trace_id
-        )
+        stmt = select(ExecutionEventModel).where(ExecutionEventModel.trace_id == trace_id)
         result = await self._session.execute(stmt)
         event = result.scalar_one_or_none()
         if event is None:
@@ -92,6 +93,3 @@ class ExecutionEventRepository:
             "events": [],  # Simplified - would need to gather all events with this trace_id
             "status": "pending",
         }
-
-
-EOF

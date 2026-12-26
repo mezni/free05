@@ -8,6 +8,7 @@ from agent_platform.bootstrap.lifespan import application_lifespan
 from agent_platform.config import get_settings
 from agent_platform.agents.api.router import router as agents_router
 from agent_platform.agents.api.access_router import router as agent_access_router
+from agent_platform.executions.api.router import router as executions_router
 
 settings = get_settings()
 
@@ -20,6 +21,7 @@ app = FastAPI(
 app.include_router(agents_router, prefix="/api/v1")
 app.include_router(identity_router, prefix=settings.api_prefix)
 app.include_router(agent_access_router, prefix="/api/v1")
+app.include_router(executions_router)
 
 app.add_middleware(
     CorrelationIdMiddleware,
@@ -31,7 +33,7 @@ app.add_middleware(
     allow_origins=settings.cors_origin_list,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allow_headers=["Authorization", "Content-Type", "X-Correlation-ID"],
+    allow_headers=["Authorization", "Content-Type", "X-Correlation-ID", "X-Tenant-ID"],
 )
 
 register_exception_handlers(app)

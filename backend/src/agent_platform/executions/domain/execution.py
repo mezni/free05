@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from uuid import UUID
 
@@ -21,10 +21,13 @@ class Execution:
     requested_by: UUID
     input_payload: dict
     status: ExecutionStatus
-    created_at: datetime
+    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     started_at: datetime | None = None
     completed_at: datetime | None = None
     error_code: str | None = None
+    output_payload: dict | None = None
+    idempotency_key: str | None = None
+    request_fingerprint: str | None = None
 
     @classmethod
     def queue(
@@ -37,6 +40,8 @@ class Execution:
         agent_version_id: UUID,
         requested_by: UUID,
         input_payload: dict,
+        idempotency_key: str | None = None,
+        request_fingerprint: str | None = None,
     ) -> "Execution":
         return cls(
             id=execution_id,
@@ -48,6 +53,8 @@ class Execution:
             input_payload=input_payload,
             status=ExecutionStatus.QUEUED,
             created_at=datetime.now(UTC),
+            idempotency_key=idempotency_key,
+            request_fingerprint=request_fingerprint,
         )
 
     def start(self) -> None:
@@ -63,3 +70,17 @@ class Execution:
             raise InvalidExecutionTransitionError()
         self.status = status
         self.completed_at = datetime.now(UTC)
+
+    def complete_from_worker(
+        self,
+        status: str,
+        error_code: str | None = None,
+        output: dict | None = None,
+    ) -> None:
+        try:
+            terminal_status = ExecutionStatus(status)
+        except ValueError as exc:
+            raise InvalidExecutionTransitionError() from exc
+        self.complete(terminal_status)
+        self.error_code = error_code
+        self.output_payload = output

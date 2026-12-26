@@ -1,8 +1,30 @@
 {
-  "agent_id": "REPLACE_WITH_REGISTERED_AGENT_UUID",
-  "version_id": "REPLACE_WITH_PUBLISHED_VERSION_UUID",
   "name": "Billing Assistant",
+  "description": "Reviews billing changes and prepares a deterministic review summary.",
+  "version": "1.0.0",
+  "definition": {
+    "schema_version": "1.0",
+    "agent": {
+      "name": "Billing Assistant",
+      "description": "Reviews billing changes and prepares a deterministic review summary."
+    },
+    "runtime": {
+      "type": "python",
+      "entrypoint": "platform.billing_invoice_review:execute"
+    },
+    "tools": [],
+    "hooks": {
+      "before_execution": [],
+      "after_execution": []
+    },
+    "security": {
+      "required_permissions": ["agent.execute"],
+      "secret_references": []
+    }
+  },
   "input_example": {
-    "task": "Review the billing change and prepare a pull request"
-  }
+    "invoice_id": "INV-1001"
+  },
+  "agent_id": "",
+  "version_id": ""
 }

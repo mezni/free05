@@ -2,19 +2,17 @@
 
 ## Installation
 
-```bash
-uv pip install git+https://github.com/dali/agent-platform-sdk.git
-```
-
-or, for local development:
+The SDK is a workspace member. From the repository root:
 
 ```bash
-uv pip install -e sdk/
+uv sync --all-packages --all-groups
 ```
+
+For a separate consumer project, install the built SDK package from your approved package registry. Do not rely on an unverified public Git URL.
 
 ### Python Version Support
 
-- **Supported:** Python 3.12 through 3.13 (via `requires-python = ">=3.12,<3.13"` in `pyproject.toml`)
+- **Supported:** Python 3.12 and 3.13 (via `requires-python = ">=3.12,<3.14"` in `pyproject.toml`)
 - The SDK uses modern Python features (PEP 680, dataclasses with slots, etc.)
 
 ### Upgrading
@@ -113,9 +111,7 @@ Agents are defined using the `AgentBuilder` SDK. The builder validates the defin
 ```python
 from agent_platform_sdk import AgentBuilder
 
-definition = (
-    AgentBuilder("my-agent", "A test agent").runtime("my_agent:create_agent").build()
-)
+definition = AgentBuilder("my-agent", "A test agent").runtime("my_agent:create_agent").build()
 ```
 
 ### Full Definition with All Fields
@@ -154,9 +150,7 @@ Since `AgentBuilder.build()` returns an `AgentDefinition`, access agent metadata
 
 ```python
 definition = (
-    AgentBuilder("billing-assistant", "Support")
-    .runtime("billing_agent:create_agent")
-    .build()
+    AgentBuilder("billing-assistant", "Support").runtime("billing_agent:create_agent").build()
 )
 
 # Correct access pattern:

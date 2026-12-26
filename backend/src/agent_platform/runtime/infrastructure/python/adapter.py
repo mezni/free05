@@ -32,9 +32,7 @@ class PythonRuntimeAdapter:
         try:
             handler = self._registry.resolve(implementation_key)
         except KeyError as exc:
-            raise RuntimeConfigurationError(
-                "No trusted implementation is configured"
-            ) from exc
+            raise RuntimeConfigurationError("No trusted implementation is configured") from exc
 
         try:
             result = await asyncio.wait_for(
