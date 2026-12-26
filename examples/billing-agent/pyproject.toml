@@ -1,0 +1,10 @@
+[project]
+name = "billing-agent-example"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "agent-platform-sdk",
+]
+
+[tool.uv.sources]
+agent-platform-sdk = { workspace = true }

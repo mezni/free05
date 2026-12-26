@@ -1,0 +1,8 @@
+{
+  "agent_id": "REPLACE_WITH_REGISTERED_AGENT_UUID",
+  "version_id": "REPLACE_WITH_PUBLISHED_VERSION_UUID",
+  "name": "Billing Assistant",
+  "input_example": {
+    "task": "Review the billing change and prepare a pull request"
+  }
+}
