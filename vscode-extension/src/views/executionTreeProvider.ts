@@ -6,7 +6,7 @@ export class ExecutionTreeProvider
   implements vscode.TreeDataProvider<ExecutionTreeItem>
 {
   private _onDidChangeTreeData =
-    new vscode.EventEmitter<ExecutionTreeItem | undefined>();
+    new vscode.EventEmitter<ExecutionTreeItem | undefined | null>();
   public readonly onDidChangeTreeData =
     this._onDidChangeTreeData.event;
 
@@ -16,17 +16,24 @@ export class ExecutionTreeProvider
     this._onDidChangeTreeData.fire(undefined);
   }
 
-  getTreeData(element?: ExecutionTreeItem): ExecutionTreeItem | undefined {
+  getTreeData(element?: ExecutionTreeItem): ExecutionTreeItem | undefined | null {
     return element;
   }
 
-  getChildren(element?: ExecutionTreeItem): Thenable<ExecutionTreeItem | undefined> {
+  getChildren(element?: ExecutionTreeItem): vscode.ProviderResult<ExecutionTreeItem[]> {
     if (!this.client) {
-      return Promise.resolve(undefined);
+      return undefined;
     }
 
     // In a full implementation, this would fetch executions from the platform
-    return Promise.resolve(undefined);
+    return [];
+  }
+
+  getTreeItem(element: ExecutionTreeItem): vscode.TreeItem {
+    return new vscode.TreeItem(
+      element.label,
+      element.collapsibleState ?? vscode.TreeItemCollapsibleState.Collapsed
+    );
   }
 }
 
