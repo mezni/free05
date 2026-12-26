@@ -33,6 +33,11 @@ from agent_platform.runtime.infrastructure.python.registry import (
 )
 from agent_platform.worker.config import WorkerSettings
 from agent_platform.worker.runner import WorkerRunner
+from agent_platform.hooks.infrastructure.registry.registry import TrustedHookRegistry
+from agent_platform.hooks.infrastructure.registry.builtin_hooks import (
+    validate_invoice,
+    sanitize_result,
+)
 
 
 async def build_worker() -> WorkerRunner:
@@ -69,17 +74,32 @@ async def build_worker() -> WorkerRunner:
         execute_invoice_review,
     )
 
-    # 7. Runtime adapter (platform-controlled implementation).
+    # 7. Trusted hook registry.
+    hook_registry = TrustedHookRegistry()
+
+    # 8. Register built-in platform hooks.
+    hook_registry.register(
+        "billing.validate_invoice",
+        "1.0.0",
+        validate_invoice,
+    )
+    hook_registry.register(
+        "billing.sanitize_result",
+        "1.0.0",
+        sanitize_result,
+    )
+
+    # 9. Runtime adapter (platform-controlled implementation).
     runtime_adapter = PythonRuntimeAdapter(
         registry=definition_repo,
         implementation_resolver=lambda request: "billing.invoice-review.v1",
         timeout_seconds=settings.execution_timeout_seconds,
     )
 
-    # 8. Runtime service.
+    # 10. Runtime service.
     runtime_service = RuntimeService(adapter=runtime_adapter)
 
-    # 9. Trace / event writer.
+    # 11. Trace / event writer.
     # The trace writer needs a unit-of-work factory that yields a session.
     async def uow_factory():
         async with session_factory() as session:
@@ -87,7 +107,7 @@ async def build_worker() -> WorkerRunner:
 
     trace_writer = TraceWriter()
 
-    # 10. Process execution handler.
+    # 12. Process execution handler.
     processor = ProcessExecutionHandler(
         unit_of_work_factory=uow_factory,
         runtime_service=runtime_service,
@@ -95,7 +115,7 @@ async def build_worker() -> WorkerRunner:
         definition_repository=definition_repo,
     )
 
-    # 10. Worker runner.
+    # 13. Worker runner.
     runner = WorkerRunner(
         outbox_repo=outbox_repo,
         processor=processor,
