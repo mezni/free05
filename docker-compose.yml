@@ -1,70 +1,57 @@
 services:
-
   postgres:
-    image: postgres:17-alpine
-    container_name: agent-platform-postgres
-
+    image: postgres:15-alpine
     environment:
-      APP_NAME: agent-platform
-      APP_ENV: local
-      LOG_LEVEL: INFO
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-agent_platform}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-agent_platform}
-
+      POSTGRES_DB: agent_platform
+      POSTGRES_USER: agent_platform
+      POSTGRES_PASSWORD: change_this_local_password
     ports:
       - "5432:5432"
-
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-
+      - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test:
-        - CMD-SHELL
-        - pg_isready -U ${POSTGRES_USER:-agent_platform} -d ${POSTGRES_DB:-agent_platform}
+      test: ["CMD-SHELL", "pg_isready -U agent_platform -d agent_platform"]
       interval: 5s
-      timeout: 3s
-      retries: 10
+      timeout: 5s
+      retries: 5
 
-    restart: unless-stopped
-
-  backend:
+  api:
     build:
       context: .
       dockerfile: backend/Dockerfile
-
-    container_name: agent-platform-backend
-
+    command: ["uv", "run", "uvicorn", "agent_platform.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    env_file:
+      - .env
     environment:
-      APP_NAME: agent-platform
-      APP_ENV: local
-      LOG_LEVEL: INFO
-
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-agent_platform}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-agent_platform}
-
-      CORS_ORIGINS: http://localhost:5173
-
+      DATABASE_URL: ${DATABASE_URL}
+      WORKER_POLL_INTERVAL_SECONDS: 1
+      WORKER_OUTBOX_LEASE_SECONDS: 120
+      WORKER_EXECUTION_LEASE_SECONDS: 90
+      WORKER_EXECUTION_TIMEOUT_SECONDS: 60
     ports:
       - "8000:8000"
-
     depends_on:
       postgres:
         condition: service_healthy
 
-    restart: unless-stopped
-
-  frontend:
+  worker:
     build:
-      context: ./frontend
-      dockerfile: Dockerfile
-
-    container_name: agent-platform-frontend
-
-    ports:
-      - "5173:5173"
-
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ["uv", "run", "--package", "agent-platform-backend", "agent-platform-worker"]
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      WORKER_POLL_INTERVAL_SECONDS: 1
+      WORKER_OUTBOX_LEASE_SECONDS: 120
+      WORKER_EXECUTION_LEASE_SECONDS: 90
+      WORKER_EXECUTION_TIMEOUT_SECONDS: 60
     depends_on:
-      - backend
-
+      postgres:
+        condition: service_healthy
     restart: unless-stopped
+    init: true
 
 volumes:
-  postgres_data:
+  postgres-data:

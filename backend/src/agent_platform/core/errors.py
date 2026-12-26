@@ -44,3 +44,9 @@ class ValidationError(ApplicationError):
     code = "VALIDATION_ERROR"
     message = "The request is invalid."
     status_code = 400
+
+
+class AuthorizationError(ApplicationError):
+    code = "AUTHORIZATION_ERROR"
+    message = "Insufficient permissions."
+    status_code = 403

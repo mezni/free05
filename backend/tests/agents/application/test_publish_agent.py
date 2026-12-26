@@ -2,12 +2,16 @@ from uuid import UUID
 
 import pytest
 
-from agent_platform.agents.application.handlers.register_agent import RegisterAgentHandler
+from agent_platform.agents.application.handlers.register_agent import (
+    RegisterAgentHandler,
+)
 from agent_platform.agents.application.handlers.create_agent_version import (
     CreateAgentVersionHandler,
 )
 from agent_platform.agents.application.handlers.publish_agent import PublishAgentHandler
-from agent_platform.agents.infrastructure.validation.definition_validator import DefinitionValidator
+from agent_platform.agents.infrastructure.validation.definition_validator import (
+    DefinitionValidator,
+)
 from agent_platform.agents.infrastructure.persistence.models import AgentModel
 from agent_platform.agents.domain.enums import AgentStatus, VersionStatus
 from agent_platform.core.errors import ConflictError, ResourceNotFoundError
@@ -70,7 +74,9 @@ async def test_publish_another_agent_version_raises(
     agent_repository,
     version_repository,
 ) -> None:
-    from agent_platform.agents.application.handlers.register_agent import RegisterAgentHandler
+    from agent_platform.agents.application.handlers.register_agent import (
+        RegisterAgentHandler,
+    )
 
     # Create two agents using ORM model
     agent1 = AgentModel(
@@ -125,7 +131,9 @@ async def test_publish_already_published_version_raises(
     agent_repository,
     version_repository,
 ) -> None:
-    from agent_platform.agents.application.handlers.register_agent import RegisterAgentHandler
+    from agent_platform.agents.application.handlers.register_agent import (
+        RegisterAgentHandler,
+    )
 
     # Create agent using ORM model
     agent = AgentModel(

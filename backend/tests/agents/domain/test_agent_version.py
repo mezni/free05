@@ -90,7 +90,9 @@ def test_agent_version_fingerprint_same_content() -> None:
     h1 = v.fingerprint(def1)
     h2 = v.fingerprint(def2)
 
-    assert h1 == h2, "Same definition with different JSON key order should have same hash"
+    assert h1 == h2, (
+        "Same definition with different JSON key order should have same hash"
+    )
 
 
 def test_agent_version_fingerprint_diff_content() -> None:

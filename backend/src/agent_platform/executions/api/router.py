@@ -7,8 +7,12 @@ from agent_platform.core.errors import (
     ConflictError,
     ResourceNotFoundError,
 )
-from agent_platform.executions.application.handlers.get_execution import GetExecutionHandler
-from agent_platform.executions.application.handlers.submit_execution import SubmitExecutionHandler
+from agent_platform.executions.application.handlers.get_execution import (
+    GetExecutionHandler,
+)
+from agent_platform.executions.application.handlers.submit_execution import (
+    SubmitExecutionHandler,
+)
 from agent_platform.executions.application.ports import (
     ExecutionRepository,
     ExecutionUnitOfWork,

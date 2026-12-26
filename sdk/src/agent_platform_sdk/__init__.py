@@ -15,7 +15,10 @@ from agent_platform_sdk.definitions import (
     SecurityDefinition,
     ToolRequirement,
 )
-from agent_platform_sdk.resources.executions import ExecutionResponse, ExecutionStatusResponse
+from agent_platform_sdk.resources.executions import (
+    ExecutionResponse,
+    ExecutionStatusResponse,
+)
 
 __all__ = [
     "AgentBuilder",

@@ -22,7 +22,9 @@ class TestExecutionAPI:
         from agent_platform.tests.conftest import client as _client
 
     @pytest.mark.asyncio
-    async def test_tenant_isolation_cross_tenant_returns_404(self, client, auth_headers):
+    async def test_tenant_isolation_cross_tenant_returns_404(
+        self, client, auth_headers
+    ):
         """Cross-tenant execution lookup returns 404."""
         pass
 
@@ -42,7 +44,9 @@ class TestExecutionAPI:
         pass
 
     @pytest.mark.asyncio
-    async def test_same_key_same_payload_return_same_execution(self, client, auth_headers):
+    async def test_same_key_same_payload_return_same_execution(
+        self, client, auth_headers
+    ):
         """Same key and payload return the same execution."""
         pass
 

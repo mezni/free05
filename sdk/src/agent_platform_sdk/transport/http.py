@@ -87,7 +87,9 @@ class HttpTransport:
         if response.status_code >= 500:
             raise ServerError("Agent Platform encountered a server error")
 
-        raise TransportError(f"Unexpected Agent Platform response: HTTP {response.status_code}")
+        raise TransportError(
+            f"Unexpected Agent Platform response: HTTP {response.status_code}"
+        )
 
     @staticmethod
     def _safe_error_message(response: httpx.Response) -> str:

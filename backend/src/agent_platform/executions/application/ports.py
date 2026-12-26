@@ -1,3 +1,4 @@
+from typing import Protocol
 from uuid import UUID
 
 from agent_platform.executions.domain.execution import Execution

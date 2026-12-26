@@ -61,7 +61,9 @@ def build_app(validator: JwtValidator, session: AsyncSession) -> FastAPI:
 
 
 @pytest.fixture
-def signing_keys(monkeypatch: pytest.MonkeyPatch) -> tuple[rsa.RSAPrivateKey, JwtValidator]:
+def signing_keys(
+    monkeypatch: pytest.MonkeyPatch,
+) -> tuple[rsa.RSAPrivateKey, JwtValidator]:
     private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     monkeypatch.setattr(
         PyJWKClient,
@@ -97,7 +99,9 @@ def make_token(
     }
     if extra_claims:
         claims.update(extra_claims)
-    return jwt.encode(claims, private_key, algorithm="RS256", headers={"kid": "test-key"})
+    return jwt.encode(
+        claims, private_key, algorithm="RS256", headers={"kid": "test-key"}
+    )
 
 
 async def seed_active_membership(session: AsyncSession) -> None:
@@ -169,7 +173,9 @@ def test_invalid_jwt_returns_401(
     signing_keys: tuple[rsa.RSAPrivateKey, JwtValidator],
 ) -> None:
     private_key, _validator = signing_keys
-    token = make_token(private_key, extra_claims={"iss": "https://wrong-issuer.example.com"})
+    token = make_token(
+        private_key, extra_claims={"iss": "https://wrong-issuer.example.com"}
+    )
 
     response = client.get(
         "/whoami",

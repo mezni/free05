@@ -28,3 +28,6 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/agent_platform"]
+
+[project.scripts]
+agent-platform-worker = "agent_platform.worker.main:main"

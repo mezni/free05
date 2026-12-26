@@ -135,7 +135,9 @@ class SqlAlchemyAgentVersionRepository(AgentVersionRepository):
         row = result.scalar_one_or_none()
         return self._to_domain(row) if row else None
 
-    async def list_for_agent(self, *, tenant_id: UUID, agent_id: UUID) -> list[AgentVersion]:
+    async def list_for_agent(
+        self, *, tenant_id: UUID, agent_id: UUID
+    ) -> list[AgentVersion]:
         result = await self.session.execute(
             select(AgentVersionModel)
             .where(
@@ -150,7 +152,10 @@ class SqlAlchemyAgentVersionRepository(AgentVersionRepository):
         row = await self.session.get(AgentVersionModel, version.id)
         if row is None or row.tenant_id != self.tenant_id:
             raise ValueError("Agent version not found in tenant")
-        if row.status in {VersionStatus.PUBLISHED.value, VersionStatus.DEPRECATED.value}:
+        if row.status in {
+            VersionStatus.PUBLISHED.value,
+            VersionStatus.DEPRECATED.value,
+        }:
             raise ValueError("Published agent versions are immutable")
         row.status = version.status.value
         row.published_at = version.published_at

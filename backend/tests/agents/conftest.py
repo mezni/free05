@@ -4,13 +4,20 @@ from uuid import UUID
 import pytest
 from fastapi.testclient import TestClient
 
-from agent_platform.agents.application.handlers.register_agent import RegisterAgentHandler
+from agent_platform.agents.application.handlers.register_agent import (
+    RegisterAgentHandler,
+)
 from agent_platform.agents.application.handlers.create_agent_version import (
     CreateAgentVersionHandler,
 )
 from agent_platform.agents.application.handlers.publish_agent import PublishAgentHandler
-from agent_platform.agents.infrastructure.persistence.models import AgentModel, AgentVersionModel
-from agent_platform.agents.infrastructure.validation.definition_validator import DefinitionValidator
+from agent_platform.agents.infrastructure.persistence.models import (
+    AgentModel,
+    AgentVersionModel,
+)
+from agent_platform.agents.infrastructure.validation.definition_validator import (
+    DefinitionValidator,
+)
 from agent_platform.identity.infrastructure.persistence import models as identity_models  # noqa: F401
 from agent_platform.infrastructure.persistence.base import Base
 from agent_platform.infrastructure.persistence.dependencies import get_session
@@ -146,7 +153,10 @@ def client(db_session) -> TestClient:
         lambda self, token: SimpleNamespace(key=private_key.public_key()),
     )
 
-    from agent_platform.identity.infrastructure.jwt_validator import JwtValidator, TokenSettings
+    from agent_platform.identity.infrastructure.jwt_validator import (
+        JwtValidator,
+        TokenSettings,
+    )
 
     settings = TokenSettings(
         issuer="https://identity.example.com",

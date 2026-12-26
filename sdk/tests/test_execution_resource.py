@@ -8,7 +8,11 @@ from uuid import uuid4, UUID
 import pytest
 import httpx
 
-from agent_platform_sdk import AgentPlatformClient, ExecutionResponse, ExecutionStatusResponse
+from agent_platform_sdk import (
+    AgentPlatformClient,
+    ExecutionResponse,
+    ExecutionStatusResponse,
+)
 from agent_platform_sdk.auth import StaticTokenProvider
 from agent_platform_sdk.config import AgentPlatformConfig
 from agent_platform_sdk.exceptions import (
@@ -77,7 +81,9 @@ async def test_sdk_invoke_success():
         assert observed["path"] == "/api/v1/agents/{}/executions".format(agent_id)
         # Idempotency key is sent by the SDK; verify it's present in headers
         # (httpx lowercases header names, so check case-insensitively)
-        idempotency_keys = [k for k in observed["headers"].keys() if k.lower() == "idempotency-key"]
+        idempotency_keys = [
+            k for k in observed["headers"].keys() if k.lower() == "idempotency-key"
+        ]
         assert len(idempotency_keys) > 0
         # Check auth header (lowercased by httpx)
         assert observed["headers"].get("authorization") == "Bearer test-token"

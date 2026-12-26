@@ -34,7 +34,10 @@ class UserModel(Base):
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
     )
 
 
@@ -49,17 +52,26 @@ class TenantModel(Base):
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
     )
 
 
 class TenantMembershipModel(Base):
     __tablename__ = "tenant_memberships"
     __table_args__ = (
-        UniqueConstraint("tenant_id", "user_id", name="uq_tenant_memberships_tenant_user"),
+        UniqueConstraint(
+            "tenant_id", "user_id", name="uq_tenant_memberships_tenant_user"
+        ),
         UniqueConstraint("tenant_id", "id", name="uq_tenant_memberships_tenant_id_id"),
-        ForeignKeyConstraint(["tenant_id"], ["tenants.id"], name="fk_tenant_memberships_tenant"),
-        ForeignKeyConstraint(["user_id"], ["users.id"], name="fk_tenant_memberships_user"),
+        ForeignKeyConstraint(
+            ["tenant_id"], ["tenants.id"], name="fk_tenant_memberships_tenant"
+        ),
+        ForeignKeyConstraint(
+            ["user_id"], ["users.id"], name="fk_tenant_memberships_user"
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)

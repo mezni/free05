@@ -64,7 +64,9 @@ def upgrade() -> None:
             nullable=False,
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_users")),
-        sa.UniqueConstraint("issuer", "external_subject", name="uq_users_issuer_subject"),
+        sa.UniqueConstraint(
+            "issuer", "external_subject", name="uq_users_issuer_subject"
+        ),
     )
     op.create_table(
         "teams",
@@ -97,11 +99,19 @@ def upgrade() -> None:
             server_default=sa.text("now()"),
             nullable=False,
         ),
-        sa.ForeignKeyConstraint(["tenant_id"], ["tenants.id"], name="fk_tenant_memberships_tenant"),
-        sa.ForeignKeyConstraint(["user_id"], ["users.id"], name="fk_tenant_memberships_user"),
+        sa.ForeignKeyConstraint(
+            ["tenant_id"], ["tenants.id"], name="fk_tenant_memberships_tenant"
+        ),
+        sa.ForeignKeyConstraint(
+            ["user_id"], ["users.id"], name="fk_tenant_memberships_user"
+        ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_tenant_memberships")),
-        sa.UniqueConstraint("tenant_id", "id", name="uq_tenant_memberships_tenant_id_id"),
-        sa.UniqueConstraint("tenant_id", "user_id", name="uq_tenant_memberships_tenant_user"),
+        sa.UniqueConstraint(
+            "tenant_id", "id", name="uq_tenant_memberships_tenant_id_id"
+        ),
+        sa.UniqueConstraint(
+            "tenant_id", "user_id", name="uq_tenant_memberships_tenant_user"
+        ),
     )
     op.create_table(
         "team_memberships",

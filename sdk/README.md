@@ -79,7 +79,11 @@ Every API request includes the tenant context via the `X-Tenant-ID` header.
 
 ```python
 from uuid import UUID
-from agent_platform_sdk import AgentPlatformClient, AgentPlatformConfig, StaticTokenProvider
+from agent_platform_sdk import (
+    AgentPlatformClient,
+    AgentPlatformConfig,
+    StaticTokenProvider,
+)
 
 config = AgentPlatformConfig(
     base_url="http://localhost:8000",
@@ -109,7 +113,9 @@ Agents are defined using the `AgentBuilder` SDK. The builder validates the defin
 ```python
 from agent_platform_sdk import AgentBuilder
 
-definition = AgentBuilder("my-agent", "A test agent").runtime("my_agent:create_agent").build()
+definition = (
+    AgentBuilder("my-agent", "A test agent").runtime("my_agent:create_agent").build()
+)
 ```
 
 ### Full Definition with All Fields
@@ -148,7 +154,9 @@ Since `AgentBuilder.build()` returns an `AgentDefinition`, access agent metadata
 
 ```python
 definition = (
-    AgentBuilder("billing-assistant", "Support").runtime("billing_agent:create_agent").build()
+    AgentBuilder("billing-assistant", "Support")
+    .runtime("billing_agent:create_agent")
+    .build()
 )
 
 # Correct access pattern:

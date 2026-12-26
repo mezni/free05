@@ -65,5 +65,7 @@ class DefinitionValidator:
 
 def validate_version(version: str) -> str:
     if not _VERSION_PATTERN.fullmatch(version):
-        raise DefinitionValidationError("Version must use MAJOR.MINOR.PATCH semantic versioning")
+        raise DefinitionValidationError(
+            "Version must use MAJOR.MINOR.PATCH semantic versioning"
+        )
     return version

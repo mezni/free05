@@ -46,7 +46,10 @@ class AgentAccessService:
                 raise ForbiddenError("Archived agents cannot be executed")
 
         # Tenant administrator and owner have management access.
-        if "tenant_admin" in principal.roles or agent.owner_user_id == principal.user_id:
+        if (
+            "tenant_admin" in principal.roles
+            or agent.owner_user_id == principal.user_id
+        ):
             return agent
 
         grant_conditions = [
@@ -54,7 +57,9 @@ class AgentAccessService:
         ]
 
         if principal.team_ids:
-            grant_conditions.append(AgentAccessGrantModel.team_id.in_(principal.team_ids))
+            grant_conditions.append(
+                AgentAccessGrantModel.team_id.in_(principal.team_ids)
+            )
 
         grants_result = await self.session.execute(
             select(AgentAccessGrantModel.access_level).where(

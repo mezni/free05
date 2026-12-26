@@ -2,7 +2,9 @@ from uuid import UUID
 
 import pytest
 
-from agent_platform.agents.application.handlers.register_agent import RegisterAgentHandler
+from agent_platform.agents.application.handlers.register_agent import (
+    RegisterAgentHandler,
+)
 from agent_platform.agents.infrastructure.persistence.models import AgentModel
 from agent_platform.core.errors import ConflictError
 
@@ -19,7 +21,9 @@ async def test_register_valid_agent(db_session, agent_repository) -> None:
     assert agent.status == "draft"
 
 
-async def test_register_duplicate_slug_same_tenant(db_session, agent_repository) -> None:
+async def test_register_duplicate_slug_same_tenant(
+    db_session, agent_repository
+) -> None:
     # Register first agent
     await RegisterAgentHandler(agent_repository).execute(
         tenant_id=UUID("11111111-1111-4111-8111-111111111111"),
@@ -37,7 +41,9 @@ async def test_register_duplicate_slug_same_tenant(db_session, agent_repository)
         )
 
 
-async def test_register_same_slug_different_tenant_allowed(db_session, agent_repository) -> None:
+async def test_register_same_slug_different_tenant_allowed(
+    db_session, agent_repository
+) -> None:
     # Register in tenant A
     await RegisterAgentHandler(agent_repository).execute(
         tenant_id=UUID("11111111-1111-4111-8111-111111111111"),

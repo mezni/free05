@@ -19,7 +19,9 @@ async def test_create_version_with_valid_definition(
     version_repository,
 ) -> None:
     # First register an agent
-    from agent_platform.agents.application.handlers.register_agent import RegisterAgentHandler
+    from agent_platform.agents.application.handlers.register_agent import (
+        RegisterAgentHandler,
+    )
 
     agent = await RegisterAgentHandler(agent_repository).execute(
         tenant_id=UUID("11111111-1111-4111-8111-111111111111"),
@@ -52,7 +54,9 @@ async def test_create_duplicate_version_number(
     agent_repository,
     version_repository,
 ) -> None:
-    from agent_platform.agents.application.handlers.register_agent import RegisterAgentHandler
+    from agent_platform.agents.application.handlers.register_agent import (
+        RegisterAgentHandler,
+    )
 
     agent = await RegisterAgentHandler(agent_repository).execute(
         tenant_id=UUID("11111111-1111-4111-8111-111111111111"),
@@ -108,7 +112,9 @@ async def test_invalid_schema_version_rejected(
     agent_repository,
     version_repository,
 ) -> None:
-    from agent_platform.agents.application.handlers.register_agent import RegisterAgentHandler
+    from agent_platform.agents.application.handlers.register_agent import (
+        RegisterAgentHandler,
+    )
 
     agent = await RegisterAgentHandler(agent_repository).execute(
         tenant_id=UUID("11111111-1111-4111-8111-111111111111"),
@@ -145,7 +151,9 @@ async def test_invalid_runtime_type_rejected(
     agent_repository,
     version_repository,
 ) -> None:
-    from agent_platform.agents.application.handlers.register_agent import RegisterAgentHandler
+    from agent_platform.agents.application.handlers.register_agent import (
+        RegisterAgentHandler,
+    )
 
     agent = await RegisterAgentHandler(agent_repository).execute(
         tenant_id=UUID("11111111-1111-4111-8111-111111111111"),
@@ -182,7 +190,9 @@ async def test_invalid_semantic_version_rejected(
     agent_repository,
     version_repository,
 ) -> None:
-    from agent_platform.agents.application.handlers.register_agent import RegisterAgentHandler
+    from agent_platform.agents.application.handlers.register_agent import (
+        RegisterAgentHandler,
+    )
 
     agent = await RegisterAgentHandler(agent_repository).execute(
         tenant_id=UUID("11111111-1111-4111-8111-111111111111"),
@@ -219,7 +229,9 @@ async def test_same_definition_different_key_order_same_hash(
     agent_repository,
     version_repository,
 ) -> None:
-    from agent_platform.agents.application.handlers.register_agent import RegisterAgentHandler
+    from agent_platform.agents.application.handlers.register_agent import (
+        RegisterAgentHandler,
+    )
 
     agent = await RegisterAgentHandler(agent_repository).execute(
         tenant_id=UUID("11111111-1111-4111-8111-111111111111"),
@@ -299,7 +311,9 @@ async def test_create_version_agent_archived(
     agent_repository,
     version_repository,
 ) -> None:
-    from agent_platform.agents.application.handlers.register_agent import RegisterAgentHandler
+    from agent_platform.agents.application.handlers.register_agent import (
+        RegisterAgentHandler,
+    )
     from agent_platform.agents.domain.enums import AgentStatus
     from agent_platform.core.errors import ConflictError
 

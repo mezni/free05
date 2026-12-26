@@ -19,7 +19,9 @@ from agent_platform.executions.application.ports import (
 )
 from agent_platform.executions.domain.execution import Execution
 from agent_platform.executions.domain.enums import ExecutionStatus, TERMINAL_STATUSES
-from agent_platform.identity.infrastructure.persistence.models import TenantMembershipModel
+from agent_platform.identity.infrastructure.persistence.models import (
+    TenantMembershipModel,
+)
 
 
 class SubmitExecutionHandler:
@@ -102,7 +104,9 @@ class SubmitExecutionHandler:
             # Same key exists - compare fingerprints
             if existing.idempotency_key == idempotency_key:
                 # Check if fingerprint matches
-                if existing.idempotency_key and self._compare_fingerprint(existing, fingerprint):
+                if existing.idempotency_key and self._compare_fingerprint(
+                    existing, fingerprint
+                ):
                     return existing
                 # Different payload with same key
                 raise ConflictError("Idempotency key used with different payload")
@@ -111,7 +115,9 @@ class SubmitExecutionHandler:
         from agent_platform.infrastructure.persistence.database import get_session
 
         async with get_session() as session:
-            trace_id = UUID(int=datetime.now(UTC).timestamp() << 22, version=4)  # simplified
+            trace_id = UUID(
+                int=datetime.now(UTC).timestamp() << 22, version=4
+            )  # simplified
 
             execution = Execution.queue(
                 execution_id=fingerprint[:36] if len(fingerprint) > 36 else fingerprint,

@@ -36,13 +36,23 @@ def upgrade() -> None:
         sa.Column("input_payload", Text, nullable=False),
         sa.Column("idempotency_key", String(255), nullable=True),
         sa.Column("error_code", String(100), nullable=True),
-        sa.Column("created_at", DateTime(timezone=True), server_default=func.now(), nullable=False),
         sa.Column(
-            "updated_at", DateTime(timezone=True), server_onupdate=func.now(), nullable=False
+            "created_at",
+            DateTime(timezone=True),
+            server_default=func.now(),
+            nullable=False,
+        ),
+        sa.Column(
+            "updated_at",
+            DateTime(timezone=True),
+            server_onupdate=func.now(),
+            nullable=False,
         ),
         sa.PrimaryKeyConstraint("id"),
     )
-    op.create_index("ix_executions_tenant_status", "executions", ["tenant_id", "status"])
+    op.create_index(
+        "ix_executions_tenant_status", "executions", ["tenant_id", "status"]
+    )
     op.create_index("ix_executions_trace_id", "executions", ["trace_id"])
     op.create_table(
         "outbox_messages",
@@ -51,7 +61,12 @@ def upgrade() -> None:
         sa.Column("aggregate_id", SQLAlchemyUUID(as_uuid=False), nullable=False),
         sa.Column("event_type", String(100), nullable=False),
         sa.Column("payload", Text, nullable=False),
-        sa.Column("created_at", DateTime(timezone=True), server_default=func.now(), nullable=False),
+        sa.Column(
+            "created_at",
+            DateTime(timezone=True),
+            server_default=func.now(),
+            nullable=False,
+        ),
         sa.Column("published_at", DateTime(timezone=True), nullable=True),
         sa.Column("attempt_count", sa.Integer(), nullable=False, server_default="0"),
         sa.Column("last_error", String(500), nullable=True),
@@ -63,7 +78,9 @@ def upgrade() -> None:
         ["published_at", "created_at"],
         postgresql_where=published_at.is_(None),
     )
-    op.create_index("ix_outbox_tenant_created", "outbox_messages", ["tenant_id", "created_at"])
+    op.create_index(
+        "ix_outbox_tenant_created", "outbox_messages", ["tenant_id", "created_at"]
+    )
     # ### end Alembic commands ###
 
 

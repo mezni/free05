@@ -4,19 +4,25 @@ import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 
-from agent_platform.agents.application.handlers.register_agent import RegisterAgentHandler
+from agent_platform.agents.application.handlers.register_agent import (
+    RegisterAgentHandler,
+)
 from agent_platform.agents.application.handlers.create_agent_version import (
     CreateAgentVersionHandler,
 )
 from agent_platform.agents.application.handlers.publish_agent import PublishAgentHandler
-from agent_platform.agents.infrastructure.validation.definition_validator import DefinitionValidator
+from agent_platform.agents.infrastructure.validation.definition_validator import (
+    DefinitionValidator,
+)
 from agent_platform.agents.infrastructure.persistence.models import AgentModel
 from agent_platform.security.dependencies import get_jwt_validator
 from agent_platform.infrastructure.persistence.dependencies import get_session
 
 
 def test_register_valid_agent(client, admin_principal, agent_repository) -> None:
-    from agent_platform.agents.application.handlers.register_agent import RegisterAgentHandler
+    from agent_platform.agents.application.handlers.register_agent import (
+        RegisterAgentHandler,
+    )
 
     agent = client.post(
         "/agents",
@@ -88,7 +94,9 @@ def test_create_version_with_valid_definition(
     agent_repository,
     version_repository,
 ) -> None:
-    from agent_platform.agents.application.handlers.register_agent import RegisterAgentHandler
+    from agent_platform.agents.application.handlers.register_agent import (
+        RegisterAgentHandler,
+    )
 
     # Register an agent first
     agent = client.post(
@@ -129,7 +137,9 @@ def test_create_duplicate_version_number(
     agent_repository,
     version_repository,
 ) -> None:
-    from agent_platform.agents.application.handlers.register_agent import RegisterAgentHandler
+    from agent_platform.agents.application.handlers.register_agent import (
+        RegisterAgentHandler,
+    )
 
     agent = client.post(
         "/agents",
@@ -336,7 +346,9 @@ def test_publish_draft_version(
     agent_repository,
     version_repository,
 ) -> None:
-    from agent_platform.agents.application.handlers.register_agent import RegisterAgentHandler
+    from agent_platform.agents.application.handlers.register_agent import (
+        RegisterAgentHandler,
+    )
     from agent_platform.agents.application.handlers.create_agent_version import (
         CreateAgentVersionHandler,
     )
@@ -386,7 +398,9 @@ def test_publish_another_agent_version_raises(
     agent_repository,
     version_repository,
 ) -> None:
-    from agent_platform.agents.application.handlers.register_agent import RegisterAgentHandler
+    from agent_platform.agents.application.handlers.register_agent import (
+        RegisterAgentHandler,
+    )
     from agent_platform.agents.application.handlers.create_agent_version import (
         CreateAgentVersionHandler,
     )
@@ -442,7 +456,9 @@ def test_publish_archived_agent_raises(
     agent_repository,
     version_repository,
 ) -> None:
-    from agent_platform.agents.application.handlers.register_agent import RegisterAgentHandler
+    from agent_platform.agents.application.handlers.register_agent import (
+        RegisterAgentHandler,
+    )
     from agent_platform.agents.application.handlers.create_agent_version import (
         CreateAgentVersionHandler,
     )
@@ -513,11 +529,15 @@ def test_publish_already_published_version_raises(
     agent_repository,
     version_repository,
 ) -> None:
-    from agent_platform.agents.application.handlers.register_agent import RegisterAgentHandler
+    from agent_platform.agents.application.handlers.register_agent import (
+        RegisterAgentHandler,
+    )
     from agent_platform.agents.application.handlers.create_agent_version import (
         CreateAgentVersionHandler,
     )
-    from agent_platform.agents.application.handlers.publish_agent import PublishAgentHandler
+    from agent_platform.agents.application.handlers.publish_agent import (
+        PublishAgentHandler,
+    )
 
     agent = client.post(
         "/agents",
