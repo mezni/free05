@@ -38,6 +38,8 @@ from agent_platform.hooks.infrastructure.registry.builtin_hooks import (
     validate_invoice,
     sanitize_result,
 )
+from agent_platform.tools.infrastructure.adapters.registry import ToolAdapterRegistry
+from agent_platform.tools.application.services.tool_gateway import ToolGateway
 
 
 async def build_worker() -> WorkerRunner:
